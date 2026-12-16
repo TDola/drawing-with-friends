@@ -14,6 +14,11 @@ Read this file first, then the `AGENTS.md` in the folder you are working in. Nes
 | Coverage | `npm run coverage` — ≥80% on new/changed files (threshold set up in task T01) |
 | Everything | `npm run check` — **must pass before you say work is done** |
 
+## Running servers — process hygiene
+- **Kill servers before starting**: a port may already be held by a server left running by a previous (possibly crashed) agent. If so, you have permission to kill that process. Never assume a crashed agent cleaned up after itself.
+- **Clean up after yourself**: any server process you start (dev server, manual `node src/index.ts`, background test servers) must be killed before you finish. Confirm the process is actually dead and the port is free; don't leave orphaned `node` watchers or hung sockets behind.
+- Track PIDs you start; verify termination (e.g. `taskkill /PID <pid>` on Windows, or check the port is released) rather than assuming it.
+
 ## Planning docs (read before implementing)
 
 - `docs/plan.md` — the normative spec (AI-optimized; requirement IDs R-xx / C-xx). This is the source of truth for WHAT to build.
@@ -36,6 +41,7 @@ Read this file first, then the `AGENTS.md` in the folder you are working in. Nes
 7. Don't edit `package.json` versions by hand or run `npm audit fix --force`; ask first.
 8. Keep changes small and in the folder you own. Don't refactor unrelated files.
 9. One task from `docs/tasks.md` per work session unless told otherwise; don't skip ahead in the task list.
+10. **Process hygiene**: if a server is already running (e.g. left by a crashed agent) you may kill it, but any server/process you start yourself must be killed and cleaned up before you finish (see “Running servers — process hygiene”).
 
 ## Layout
 ```

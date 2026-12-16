@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "client/vite.config.ts": {
-    "mtime": 1797449278.8501093,
-    "seen": 1797450675.0538185,
-    "ast_hash": "511671028a87be835d93bce72c474429",
+    "mtime": 1797452514.5881195,
+    "seen": 1797452529.798021,
+    "ast_hash": "ab528438f66ec28ac44d16a4cd1bb892",
     "semantic_hash": ""
   },
   "eslint.config.mjs": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "server/src/index.ts": {
-    "mtime": 1797449279.4263568,
-    "seen": 1797450675.0538235,
-    "ast_hash": "f8a423fa09b847e72ec23da5bf931d2d",
+    "mtime": 1797452514.5871198,
+    "seen": 1797452529.7980275,
+    "ast_hash": "2e223fb1d9b7027b36052ad6464d7f31",
     "semantic_hash": ""
   },
   "server/test/app.test.ts": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797449393.7872689,
-    "seen": 1797450675.053828,
-    "ast_hash": "4ede27c0160b55bce4d7b6505b2bac37",
+    "mtime": 1797452514.5881195,
+    "seen": 1797452529.7980375,
+    "ast_hash": "2529ad01b67fae1754f33f509a7f2a7c",
     "semantic_hash": ""
   },
   "client/AGENTS.md": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797451996.768459,
-    "seen": 1797451999.7862198,
-    "ast_hash": "69143ed4c6215b26f1a0347728c8a97f",
+    "mtime": 1797452491.3961172,
+    "seen": 1797452492.7415972,
+    "ast_hash": "d92a1c90d349e1b0dcd074229f3aa19e",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -171,6 +171,18 @@
     "mtime": 1797451973.1499045,
     "seen": 1797451999.78621,
     "ast_hash": "94dcc340b7d3e45c23619ade8e29b131",
+    "semantic_hash": ""
+  },
+  "server/src/rooms/roomStore.ts": {
+    "mtime": 1797452456.787313,
+    "seen": 1797452492.7415829,
+    "ast_hash": "3aba454e0c71ffcf15a58e31a288e0e0",
+    "semantic_hash": ""
+  },
+  "server/test/roomStore.test.ts": {
+    "mtime": 1797452430.9576745,
+    "seen": 1797452492.7415876,
+    "ast_hash": "f2391e2d9b98bdd4057992f1b80df56f",
     "semantic_hash": ""
   },
   "package-lock.json": {

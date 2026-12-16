@@ -30,3 +30,8 @@ Add game logic as pure modules under `src/` (e.g. `src/rooms/`, `src/game/`) wit
 ## Tests
 - `npm test` from repo root. Jest + ts-jest in ESM mode. Import `describe/it/expect` from `@jest/globals`.
 - Listen on port `0` in tests; always close servers/sockets in `afterAll`.
+
+## Starting/stopping the server
+- The port may already be taken by a server left behind by a previous (crashed) agent — **you have permission to kill it** before starting your own. Check for a listener on the port first and kill the stale process rather than failing.
+- **Never leave a running server behind.** Any server you start must be killed before the session ends: track its PID, kill it, and verify the port is free. No orphaned `node` processes or `--watch` watchers.
+- In tests, always close servers/sockets in `afterAll` so `npm test` doesn't hang with orphaned child processes.

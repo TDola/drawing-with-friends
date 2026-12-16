@@ -8,7 +8,7 @@ Scaffold for a multiplayer drawing game. No game logic yet.
 
 ```powershell
 npm install
-npm run dev      # server :3000, client :5173
+npm run dev      # server :9090, client :5173
 npm run check    # lint + typecheck + tests
 ```
 
