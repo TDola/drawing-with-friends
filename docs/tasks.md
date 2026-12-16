@@ -19,7 +19,7 @@ Legend: `S` = server, `C` = client, `SH` = shared protocol, `DOC` = docs.
 
 ## Setup
 
-- [ ] **T01 — Coverage gate.** `SH`-n/a. Add `coverage` script to root `package.json` (`jest --coverage`) and thresholds (80 lines/functions/branches) + `collectCoverageFrom` in `jest.config.mjs`, EXCLUDING `**/*.vue`, `node_modules`, `dist`. No feature code. Tests: existing suite passes under coverage. Done: `npm run coverage` green.
+- [x] **T01 — Coverage gate.** `SH`-n/a. Add `coverage` script to root `package.json` (`jest --coverage`) and thresholds (80 lines/functions/branches) + `collectCoverageFrom` in `jest.config.mjs`, EXCLUDING `**/*.vue`, `node_modules`, `dist`. No feature code. Tests: existing suite passes under coverage. Done: `npm run coverage` green.
 
 ## Phase 1 — Identity & rooms
 
