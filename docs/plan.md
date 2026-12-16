@@ -54,6 +54,7 @@ Audience: AI agents. This is the WHAT. Task order and slicing: `docs/tasks.md`. 
 - R28: Scores: per-player cumulative across turns, included in `turn:ended`/`game:ended` and snapshots; displayed next to each avatar in the side list.
 - R29: Mid-turn join = spectator; wait at next turn boundary (document exact behavior).
 - R30: The word list is never broadcast whole; only the current word (drawer) / revealed prefix (guessers) leave the server.
+- R31: Timer: MUST be shown large and always visible during a turn, counting down in real time. Server ticks `turn:timeleft(remainingSec)` every second (authoritative; client may interpolate between ticks for smoothness; `turn:ended` is the authoritative stop). During the **last 5 seconds** the guess box MUST flash with a red border (toggle every second, driven by remaining time — pure helper `isUrgent(remainingSec)` → `remainingSec <= 5 && remainingSec > 0`).
 
 ## 5. Client screens
 
@@ -61,7 +62,7 @@ Audience: AI agents. This is the WHAT. Task order and slicing: `docs/tasks.md`. 
 - C2: Lobby: room code, live player list (avatar+name, initials fallback), host banner "You are the host ✦", re-claim prompt after refresh/disconnect.
 - C3: Start (host only): optional game name, words textarea with live parse feedback ("N words found" / rejected entries), rounds input (1–10), roundTime input (10–300), live sufficiency warning (R20) with explicit "start anyway"; non-hosts see "waiting for host".
 - C4: Game drawer view: full word banner, countdown, canvas, tools.
-- C5: Game guesser view: revealed prefix top (unrevealed = blank boxes), countdown, guess box (Enter submits, stays focused, rapid wrong guesses OK; on correct → lock + local "got it! +N" banner), canvas, wrong-guess feed (avatar+name+guess, dimmed), side list (avatar+name+live score, current drawer marked, solved ✓).
+- C5: Game guesser view: revealed prefix top (unrevealed = blank boxes), **large real-time countdown (R31)**, guess box (Enter submits, stays focused, rapid wrong guesses OK; on correct → lock + local "got it! +N" banner; **red border flashing in the last 5 s, R31**), canvas, wrong-guess feed (avatar+name+guess, dimmed), side list (avatar+name+live score, current drawer marked, solved ✓).
 - C6: Turn-end overlay (word, who solved, points) → next turn. Game-over scoreboard + host "play again" (back to C3, previous settings pre-filled).
 - C7: Toolbar: pen/fill/eraser + 3 sizes + 12-swatch palette (R15/R16).
 - C8: All user/peer text rendered as plain text. `v-html` forbidden.

@@ -3,7 +3,7 @@
   "1": "client/package.json",
   "2": "server/package.json",
   "3": "compilerOptions",
-  "4": "Plan — Drawing With Friends",
+  "4": "@jest/globals",
   "5": "app.ts",
   "6": "scripts",
   "7": "compilerOptions",
@@ -12,5 +12,7 @@
   "10": "AGENTS.md — client/",
   "11": "AGENTS.md — server/",
   "12": "docs/AGENTS.md",
-  "13": "jest.config.mjs"
+  "13": "jest.config.mjs",
+  "14": "PLAN — drawing-with-friends (normative spec)",
+  "15": "Tasks — drawing-with-friends"
 }

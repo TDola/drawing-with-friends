@@ -11,7 +11,20 @@ Read this file first, then the `AGENTS.md` in the folder you are working in. Nes
 | Lint | `npm run lint` (`lint:fix` to autofix) |
 | Typecheck | `npm run typecheck` |
 | Tests | `npm test` |
+| Coverage | `npm run coverage` — ≥80% on new/changed files (threshold set up in task T01) |
 | Everything | `npm run check` — **must pass before you say work is done** |
+
+## Planning docs (read before implementing)
+
+- `docs/plan.md` — the normative spec (AI-optimized; requirement IDs R-xx / C-xx). This is the source of truth for WHAT to build.
+- `docs/tasks.md` — small, ordered, agent-sized tasks. Each task cites the plan requirement IDs it implements.
+- Workflow: pick the next unchecked task in `docs/tasks.md` → read root + folder `AGENTS.md` and the cited plan sections → implement → unit tests with ≥80% coverage on files you add/change (verify with `npm run coverage`) → `npm run check` → tick the task box.
+- `docs/decisions/` — decision records (the *why*). Add one when a task says so.
+
+## graphify
+
+- Before broad file searching, check `graphify-out/GRAPH_REPORT.md` and use it to navigate if present.
+- **After any code change**: if `graphify-out/` exists, check freshness (`graphify-out/needs_update`) and run `graphify update .` if stale.
 
 ## Hard rules
 1. **Runtime dependencies are limited to**: `express`, `socket.io` (server); `vue`, `socket.io-client` (client). Do NOT add any other runtime package (no lodash, uuid, zod, pinia, vue-router, axios, helmet, cors, etc.). Use Node/browser built-ins (`node:crypto` `randomUUID`, `fetch`, etc.). If you believe a new package is required, stop and ask the user.
@@ -22,6 +35,7 @@ Read this file first, then the `AGENTS.md` in the folder you are working in. Nes
 6. **No secrets in code or git.** Config comes from env vars; document new ones in `.env.example`.
 7. Don't edit `package.json` versions by hand or run `npm audit fix --force`; ask first.
 8. Keep changes small and in the folder you own. Don't refactor unrelated files.
+9. One task from `docs/tasks.md` per work session unless told otherwise; don't skip ahead in the task list.
 
 ## Layout
 ```
