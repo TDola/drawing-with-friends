@@ -1,0 +1,42 @@
+{
+  "name": "drawing-with-friends",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multiplayer drawing game. Node (native TypeScript) + Express + Socket.IO backend, Vue 3 client.",
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev": "npm-run-all2 --parallel dev:server dev:client",
+    "dev:server": "npm run dev -w server",
+    "dev:client": "npm run dev -w client",
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "check": "npm run lint && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@jest/globals": "^30.5.2",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.12",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "jest": "^30.5.2",
+    "npm-run-all2": "^9.1.0",
+    "ts-jest": "^29.4.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vue-eslint-parser": "^10.5.1"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "rewriteRelativeImportExtensions": false,
+    "types": ["node", "jest"]
+  },
+  "include": ["src", "test", "../shared/src"]
+}

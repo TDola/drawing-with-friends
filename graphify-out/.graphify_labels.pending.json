@@ -1,0 +1,16 @@
+{
+  "0": "package.json",
+  "1": "client/package.json",
+  "2": "server/package.json",
+  "3": "compilerOptions",
+  "4": "Plan — Drawing With Friends",
+  "5": "app.ts",
+  "6": "scripts",
+  "7": "compilerOptions",
+  "8": "AGENTS.md — Drawing With Friends (root)",
+  "9": "server/tsconfig.json",
+  "10": "AGENTS.md — client/",
+  "11": "AGENTS.md — server/",
+  "12": "docs/AGENTS.md",
+  "13": "jest.config.mjs"
+}
