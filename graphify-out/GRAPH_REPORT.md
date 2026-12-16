@@ -1,17 +1,17 @@
 # Graph Report - drawing-with-friends  (2026-12-16)
 
 ## Corpus Check
-- 26 files · ~5,325 words
+- 28 files · ~5,884 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .example 1)
 
 ## Summary
-- 189 nodes · 215 edges · 16 communities (14 shown, 2 thin omitted)
+- 196 nodes · 225 edges · 16 communities (14 shown, 2 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 4 edges (avg confidence: 0.95)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6524fce5`
+- Built from commit: `5fb13046`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,24 +34,24 @@
 
 ## God Nodes (most connected - your core abstractions)
 1. `compilerOptions` - 15 edges
-2. `scripts` - 12 edges
+2. `scripts` - 13 edges
 3. `PLAN — drawing-with-friends (normative spec)` - 8 edges
 4. `AGENTS.md — Drawing With Friends (root)` - 7 edges
 5. `Tasks — drawing-with-friends` - 7 edges
 6. `compilerOptions` - 6 edges
-7. `ClientToServerEvents` - 5 edges
-8. `ServerToClientEvents` - 5 edges
-9. `scripts` - 5 edges
-10. `AGENTS.md — client/` - 5 edges
+7. `scripts` - 5 edges
+8. `@jest/globals` - 5 edges
+9. `ServerToClientEvents` - 5 edges
+10. `ClientToServerEvents` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Conventions` --references--> `ClientToServerEvents`  [INFERRED]
-  server/AGENTS.md → shared/src/protocol.ts
 - `Conventions` --references--> `ServerToClientEvents`  [INFERRED]
   server/AGENTS.md → shared/src/protocol.ts
-- `AGENTS.md — shared/` --references--> `ClientToServerEvents`  [INFERRED]
-  shared/AGENTS.md → shared/src/protocol.ts
+- `Conventions` --references--> `ClientToServerEvents`  [INFERRED]
+  server/AGENTS.md → shared/src/protocol.ts
 - `AGENTS.md — shared/` --references--> `ServerToClientEvents`  [INFERRED]
+  shared/AGENTS.md → shared/src/protocol.ts
+- `AGENTS.md — shared/` --references--> `ClientToServerEvents`  [INFERRED]
   shared/AGENTS.md → shared/src/protocol.ts
 - `App` --references--> `ClientToServerEvents`  [EXTRACTED]
   server/src/app.ts → shared/src/protocol.ts
@@ -78,16 +78,16 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, esModuleInterop, exactOptionalPropertyTypes, isolatedModules, module, moduleResolution, noEmit (+7 more)
 
 ### Community 4 - "@jest/globals"
-Cohesion: 0.50
-Nodes (3): formatRoomCode(), @jest/globals@^30.5.2, @jest/globals
+Cohesion: 0.25
+Nodes (6): formatRoomCode(), @jest/globals@^30.5.2, @jest/globals, CODE_ALPHABET, compareSecret(), generateCode()
 
 ### Community 5 - "app.ts"
 Cohesion: 0.22
 Nodes (8): Conventions, App, createApp(), { http }, port, AGENTS.md — shared/, ClientToServerEvents, ServerToClientEvents
 
 ### Community 6 - "scripts"
-Cohesion: 0.17
-Nodes (12): scripts, build, check, dev, dev:client, dev:server, lint, lint:fix (+4 more)
+Cohesion: 0.15
+Nodes (13): scripts, build, check, coverage, dev, dev:client, dev:server, lint (+5 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.20
@@ -119,20 +119,20 @@ Nodes (7): Phase 1 — Identity & rooms, Phase 2 — Shared drawing, Phase 3 —
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `../tsconfig.base.json`, `../tsconfig.base.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 104 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 106 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `@jest/globals` connect `@jest/globals` to `package.json`, `app.ts`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+  _High betweenness centrality (0.139) - this node is a cross-community bridge._
 - **What connects `../tsconfig.base.json`, `../tsconfig.base.json` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08235294117647059 - nodes in this community are weakly interconnected._
 - **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.056) - this node is a cross-community bridge._
 - **Should `client/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08620689655172414 - nodes in this community are weakly interconnected._
 - **Why does `devDependencies` connect `package.json` to `@jest/globals`?**
