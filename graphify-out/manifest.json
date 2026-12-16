@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "shared/src/protocol.ts": {
-    "mtime": 1797449279.2998097,
-    "seen": 1797450675.0538259,
-    "ast_hash": "ad4df934d7fd3ab5b405b20b7c651386",
+    "mtime": 1797454475.998698,
+    "seen": 1797454536.7895882,
+    "ast_hash": "4278253e09cd01145c21baf3b3bdbf14",
     "semantic_hash": ""
   },
   "tsconfig.base.json": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797454025.8901122,
-    "seen": 1797454046.6654477,
-    "ast_hash": "54fcf8771f5d81b6ab4e1d3bde926d21",
+    "mtime": 1797454524.4565375,
+    "seen": 1797454536.7895963,
+    "ast_hash": "5174af9b55e1c3e41752bd4943338695",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {

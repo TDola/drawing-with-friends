@@ -4,7 +4,7 @@
   "2": "server/package.json",
   "3": "compilerOptions",
   "4": "roomStore.ts",
-  "5": "app.ts",
+  "5": "protocol.ts",
   "6": "scripts",
   "7": "compilerOptions",
   "8": "AGENTS.md — Drawing With Friends (root)",
@@ -15,5 +15,6 @@
   "13": "jest.config.mjs",
   "14": "PLAN — drawing-with-friends (normative spec)",
   "15": "RoomStore",
+  "16": "AGENTS.md — server/",
   "17": "formatRoomCode.test.ts"
 }
