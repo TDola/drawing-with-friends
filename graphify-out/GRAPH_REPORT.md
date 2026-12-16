@@ -1,17 +1,17 @@
 # Graph Report - drawing-with-friends  (2026-12-16)
 
 ## Corpus Check
-- 32 files · ~9,163 words
+- 34 files · ~10,292 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .example 1)
 
 ## Summary
-- 235 nodes · 286 edges · 16 communities (14 shown, 2 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 7 edges (avg confidence: 0.92)
+- 244 nodes · 310 edges · 17 communities (14 shown, 3 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 10 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d9cbfd94`
+- Built from commit: `99e437dc`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,15 +31,16 @@
 - docs/AGENTS.md
 - PLAN — drawing-with-friends (normative spec)
 - RoomStore
+- formatRoomCode.test.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `compilerOptions` - 15 edges
-2. `scripts` - 13 edges
-3. `RoomStore` - 11 edges
-4. `AGENTS.md — Drawing With Friends (root)` - 8 edges
+2. `RoomStore` - 13 edges
+3. `scripts` - 13 edges
+4. `AGENTS.md — Drawing With Friends (root)` - 9 edges
 5. `PLAN — drawing-with-friends (normative spec)` - 8 edges
-6. `Tasks — drawing-with-friends` - 7 edges
-7. `@jest/globals` - 7 edges
+6. `@jest/globals` - 8 edges
+7. `Tasks — drawing-with-friends` - 7 edges
 8. `AGENTS.md — server/` - 6 edges
 9. `compilerOptions` - 6 edges
 10. `ClientToServerEvents` - 5 edges
@@ -59,7 +60,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (16 total, 2 thin omitted)
+## Communities (17 total, 3 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
@@ -79,7 +80,7 @@ Nodes (15): compilerOptions, allowImportingTsExtensions, esModuleInterop, exactO
 
 ### Community 4 - "roomStore.ts"
 Cohesion: 0.12
-Nodes (19): formatRoomCode(), @jest/globals@^30.5.2, @jest/globals, ALPHABET, AvatarResult, CODE_MAX_LEN, CODE_MIN_LEN, CreateResult (+11 more)
+Nodes (21): @jest/globals@^30.5.2, @jest/globals, claimHost(), ClaimResult, isHost(), releaseHost(), ALPHABET, AvatarResult (+13 more)
 
 ### Community 5 - "app.ts"
 Cohesion: 0.14
@@ -94,8 +95,8 @@ Cohesion: 0.20
 Nodes (9): compilerOptions, jsx, lib, module, moduleResolution, types, extends, include (+1 more)
 
 ### Community 8 - "AGENTS.md — Drawing With Friends (root)"
-Cohesion: 0.18
-Nodes (9): AGENTS.md — Drawing With Friends (root), Commands (run from repo root), graphify, Hard rules, Layout, Planning docs (read before implementing), Running servers — process hygiene, Version notes (for humans and agents) (+1 more)
+Cohesion: 0.17
+Nodes (10): AGENTS.md — Drawing With Friends (root), Commands (run from repo root), graphify, Hard rules, Layout, Planning docs (read before implementing), Running servers — process hygiene, Shell gotchas (Windows / Git Bash) (+2 more)
 
 ### Community 9 - "server/tsconfig.json"
 Cohesion: 0.25
@@ -115,27 +116,27 @@ Nodes (8): 1. Invariants (apply to every feature), 2. Topology & identity, 3. Bo
 
 ### Community 15 - "RoomStore"
 Cohesion: 0.14
-Nodes (9): Phase 1 — Identity & rooms, Phase 2 — Shared drawing, Phase 3 — Game, Phase 4 — Hardening, Rules for EVERY task, Setup, Tasks — drawing-with-friends, RoomStore (+1 more)
+Nodes (11): Phase 1 — Identity & rooms, Phase 2 — Shared drawing, Phase 3 — Game, Phase 4 — Hardening, Rules for EVERY task, Setup, Tasks — drawing-with-friends, RoomStore (+3 more)
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `../tsconfig.base.json`, `../tsconfig.base.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 122 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 125 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@jest/globals` connect `roomStore.ts` to `package.json`, `avatar.ts`, `app.ts`?**
-  _High betweenness centrality (0.264) - this node is a cross-community bridge._
+- **Why does `@jest/globals` connect `roomStore.ts` to `package.json`, `formatRoomCode.test.ts`, `avatar.ts`, `app.ts`?**
+  _High betweenness centrality (0.273) - this node is a cross-community bridge._
 - **What connects `../tsconfig.base.json`, `../tsconfig.base.json` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08235294117647059 - nodes in this community are weakly interconnected._
 - **Why does `RoomStore` connect `RoomStore` to `roomStore.ts`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
 - **Should `client/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08620689655172414 - nodes in this community are weakly interconnected._
 - **Why does `scripts` connect `scripts` to `package.json`?**
-  _High betweenness centrality (0.059) - this node is a cross-community bridge._
+  _High betweenness centrality (0.058) - this node is a cross-community bridge._
 - **Should `server/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.13970588235294118 - nodes in this community are weakly interconnected._

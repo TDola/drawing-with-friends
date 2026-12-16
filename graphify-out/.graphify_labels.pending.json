@@ -14,5 +14,6 @@
   "12": "docs/AGENTS.md",
   "13": "jest.config.mjs",
   "14": "PLAN — drawing-with-friends (normative spec)",
-  "15": "RoomStore"
+  "15": "RoomStore",
+  "17": "formatRoomCode.test.ts"
 }

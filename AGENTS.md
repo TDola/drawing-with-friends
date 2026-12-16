@@ -14,6 +14,10 @@ Read this file first, then the `AGENTS.md` in the folder you are working in. Nes
 | Coverage | `npm run coverage` — ≥80% on new/changed files (threshold set up in task T01) |
 | Everything | `npm run check` — **must pass before you say work is done** |
 
+## Shell gotchas (Windows / Git Bash)
+- **Never use `>nul` or `2>nul` to discard output.** Git Bash does NOT treat `nul` as a Windows device name — it creates a literal junk file called `nul` in the repo (which is then hard to delete: `rm //./nul`). Use `/dev/null` (`2>/dev/null`) or `>/dev/null` instead.
+- Similarly avoid `CON`, `PRN`, `AUX`, `COM1-9`, `LPT1-9` as redirect targets in bash; if one accidentally appears as a file, remove it with `rm //./<name>` (the `//./` prefix bypasses MS reserved-name handling).
+
 ## Running servers — process hygiene
 - **Kill servers before starting**: a port may already be held by a server left running by a previous (possibly crashed) agent. If so, you have permission to kill that process. Never assume a crashed agent cleaned up after itself.
 - **Clean up after yourself**: any server process you start (dev server, manual `node src/index.ts`, background test servers) must be killed before you finish. Confirm the process is actually dead and the port is free; don't leave orphaned `node` watchers or hung sockets behind.

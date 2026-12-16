@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1797452652.405081,
-    "seen": 1797453142.2286584,
-    "ast_hash": "52694e822fdf579767ef9cd2f4bed3b0",
+    "mtime": 1797454196.860969,
+    "seen": 1797454224.6293223,
+    "ast_hash": "bba03da877157a08eafbdf900047ce1d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797453140.8688793,
-    "seen": 1797453142.2286642,
-    "ast_hash": "5f18727328bea2b86b840d84254c980b",
+    "mtime": 1797454025.8901122,
+    "seen": 1797454046.6654477,
+    "ast_hash": "54fcf8771f5d81b6ab4e1d3bde926d21",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -195,6 +195,18 @@
     "mtime": 1797453007.214731,
     "seen": 1797453142.2286522,
     "ast_hash": "141ebfba08e3fdd48bcc8f1ee14d7c8d",
+    "semantic_hash": ""
+  },
+  "server/src/rooms/hostSeat.ts": {
+    "mtime": 1797453910.7146897,
+    "seen": 1797454046.6654305,
+    "ast_hash": "bd37c40071ea790fc5aa7096134f9ccc",
+    "semantic_hash": ""
+  },
+  "server/test/hostSeat.test.ts": {
+    "mtime": 1797453971.772767,
+    "seen": 1797454046.665437,
+    "ast_hash": "f38f4fc9f43cbbd01f66fcc86a2102b8",
     "semantic_hash": ""
   },
   "package-lock.json": {
