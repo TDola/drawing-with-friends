@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797509602.6412058,
-    "seen": 1797512934.1410189,
-    "ast_hash": "9d4a64e919dd713446f34c469dcc7098",
+    "mtime": 1797514715.8039625,
+    "seen": 1797514757.12053,
+    "ast_hash": "f7b02cd4b3635537ae435683e89f28c0",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -243,6 +243,18 @@
     "mtime": 1797512891.2765124,
     "seen": 1797512934.1409895,
     "ast_hash": "d98f0942d39a7668b1729aad06946f99",
+    "semantic_hash": ""
+  },
+  "client/src/composables/useAppView.ts": {
+    "mtime": 1797514579.6147761,
+    "seen": 1797514757.1204934,
+    "ast_hash": "ed172ff6a292e791d3500a06fb1b19e0",
+    "semantic_hash": ""
+  },
+  "client/test/useAppView.test.ts": {
+    "mtime": 1797514658.888721,
+    "seen": 1797514757.1204998,
+    "ast_hash": "f0b515f067d7d4a1cb059d80a90a833e",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -10,12 +10,13 @@
   "8": "AGENTS.md — Drawing With Friends (root)",
   "9": "server/tsconfig.json",
   "10": "AGENTS.md — client/",
-  "11": "avatar.ts",
+  "11": "useAppView.test.ts",
   "12": "docs/AGENTS.md",
   "13": "jest.config.mjs",
   "14": "FakeSocket",
   "15": "roomHandlers.ts",
   "16": "AGENTS.md — server/",
   "17": "PLAN — drawing-with-friends (normative spec)",
-  "18": "joinConfig.ts"
+  "18": "joinConfig.ts",
+  "19": "Tasks — drawing-with-friends"
 }
