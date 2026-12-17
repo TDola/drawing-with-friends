@@ -1,17 +1,17 @@
 # Graph Report - drawing-with-friends  (2026-12-17)
 
 ## Corpus Check
-- 48 files · ~23,279 words
+- 53 files · ~27,129 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .example 1, .css 1)
 
 ## Summary
-- 395 nodes · 655 edges · 19 communities (16 shown, 3 thin omitted)
-- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 44 edges (avg confidence: 0.91)
+- 446 nodes · 767 edges · 20 communities (16 shown, 4 thin omitted)
+- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 49 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ce87d446`
+- Built from commit: `8c94df45`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,10 +27,11 @@
 - AGENTS.md — Drawing With Friends (root)
 - server/tsconfig.json
 - AGENTS.md — client/
-- App.vue
+- useAppView.test.ts
 - docs/AGENTS.md
 - FakeSocket
-- avatar.ts
+- App.vue
+- FakeSocket
 - PLAN — drawing-with-friends (normative spec)
 - joinConfig.ts
 - avatarImage.ts
@@ -39,38 +40,38 @@
 1. `Phase 1 — Identity & rooms` - 22 edges
 2. `RoomStore` - 17 edges
 3. `registerRoomHandlers()` - 17 edges
-4. `compilerOptions` - 15 edges
-5. `@jest/globals` - 14 edges
-6. `scripts` - 13 edges
-7. `ClientToServerEvents` - 9 edges
-8. `ServerToClientEvents` - 9 edges
-9. `formatRoomCode()` - 9 edges
-10. `isValidHostUrl()` - 9 edges
+4. `@jest/globals` - 16 edges
+5. `compilerOptions` - 15 edges
+6. `RoomState` - 13 edges
+7. `scripts` - 13 edges
+8. `vue` - 11 edges
+9. `ClientToServerEvents` - 9 edges
+10. `ServerToClientEvents` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Phase 1 — Identity & rooms` --references--> `AvatarSetPayload`  [INFERRED]
   docs/tasks.md → shared/src/protocol.ts
-- `Phase 1 — Identity & rooms` --references--> `estimateDataUrlBytes()`  [INFERRED]
-  docs/tasks.md → client/src/lib/avatarImage.ts
-- `Phase 1 — Identity & rooms` --references--> `canTransition()`  [INFERRED]
-  docs/tasks.md → client/src/composables/useAppView.ts
-- `Phase 1 — Identity & rooms` --references--> `transition()`  [INFERRED]
-  docs/tasks.md → client/src/composables/useAppView.ts
-- `Phase 1 — Identity & rooms` --references--> `useAppView()`  [INFERRED]
-  docs/tasks.md → client/src/composables/useAppView.ts
+- `Phase 1 — Identity & rooms` --references--> `RoomStore`  [INFERRED]
+  docs/tasks.md → server/src/rooms/roomStore.ts
+- `Phase 1 — Identity & rooms` --references--> `RoomState`  [INFERRED]
+  docs/tasks.md → shared/src/protocol.ts
+- `Phase 1 — Identity & rooms` --references--> `ClientToServerEvents`  [INFERRED]
+  docs/tasks.md → shared/src/protocol.ts
+- `Phase 1 — Identity & rooms` --references--> `Player`  [INFERRED]
+  docs/tasks.md → shared/src/protocol.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (19 total, 3 thin omitted)
+## Communities (20 total, 4 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.08
 Nodes (34): description, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, eslint-plugin-vue@^10.13.0, globals@^17.15.0, jest@^30.5.2, @jest/globals@^30.5.2 (+26 more)
 
 ### Community 1 - "client/package.json"
-Cohesion: 0.11
-Nodes (21): dependencies, socket.io-client@^4.8.4, vue@^3.5.47, devDependencies, jest-environment-jsdom@^30.5.2, vite@^8.4.4, @vitejs/plugin-vue@^6.1.1, vue-tsc@^3.4.2 (+13 more)
+Cohesion: 0.09
+Nodes (24): dependencies, socket.io-client@^4.8.4, vue@^3.5.47, devDependencies, jest-environment-jsdom@^30.5.2, vite@^8.4.4, @vitejs/plugin-vue@^6.1.1, vue-tsc@^3.4.2 (+16 more)
 
 ### Community 2 - "server/package.json"
 Cohesion: 0.14
@@ -81,12 +82,12 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, esModuleInterop, exactOptionalPropertyTypes, isolatedModules, module, moduleResolution, noEmit (+7 more)
 
 ### Community 4 - "roomStore.ts"
-Cohesion: 0.09
-Nodes (27): @jest/globals, Io, isRecord(), mapJoinFailure(), registerRoomHandlers(), rejectJoin(), RoomSocket, toPlayer() (+19 more)
+Cohesion: 0.07
+Nodes (34): Io, isRecord(), mapJoinFailure(), registerRoomHandlers(), rejectJoin(), RoomSocket, toPlayer(), toState() (+26 more)
 
 ### Community 5 - "protocol.ts"
-Cohesion: 0.06
-Nodes (25): joinDeniedMessage(), AGENTS.md — server/, Conventions, Native TypeScript rules (Node strips types; it does not transform code), Starting/stopping the server, Structure, Tests, App (+17 more)
+Cohesion: 0.07
+Nodes (21): @jest/globals, AGENTS.md — server/, Conventions, Native TypeScript rules (Node strips types; it does not transform code), Starting/stopping the server, Structure, Tests, App (+13 more)
 
 ### Community 6 - "scripts"
 Cohesion: 0.15
@@ -108,13 +109,13 @@ Nodes (7): compilerOptions, erasableSyntaxOnly, rewriteRelativeImportExtensions,
 Cohesion: 0.33
 Nodes (5): AGENTS.md — client/, Commands, Rules, Structure, Testing
 
-### Community 11 - "App.vue"
-Cohesion: 0.14
-Nodes (14): session, { view, go, reset }, AppView, canTransition(), transition(), UseAppView, useAppView(), VIEW_TRANSITIONS (+6 more)
+### Community 11 - "useAppView.test.ts"
+Cohesion: 0.38
+Nodes (8): AppView, canTransition(), transition(), UseAppView, useAppView(), VIEW_TRANSITIONS, EXPECTED, VIEWS
 
-### Community 15 - "avatar.ts"
-Cohesion: 0.23
-Nodes (8): ALLOWED_MIMES, AvatarValidationReason, AvatarValidationResult, DataUrlParts, initialsFromName(), MAX_AVATAR_BYTES, parseDataUrl(), validateAvatar()
+### Community 15 - "App.vue"
+Cohesion: 0.07
+Nodes (36): mySocketId, room, socket, { view, go, reset }, code, copied, copyCode(), copying (+28 more)
 
 ### Community 17 - "PLAN — drawing-with-friends (normative spec)"
 Cohesion: 0.12
@@ -122,7 +123,7 @@ Nodes (15): 1. Invariants (apply to every feature), 2. Topology & identity, 3. B
 
 ### Community 18 - "joinConfig.ts"
 Cohesion: 0.07
-Nodes (45): avatar, code, emit, error, fail(), Form, form, hostUrl (+37 more)
+Nodes (44): avatar, code, emit, error, fail(), Form, form, hostUrl (+36 more)
 
 ### Community 19 - "avatarImage.ts"
 Cohesion: 0.08
@@ -130,23 +131,23 @@ Nodes (28): acceptFile(), busy, clear(), emit, fileInput, onFileChange(), onPast
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `../tsconfig.base.json`, `../tsconfig.base.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 185 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 207 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@jest/globals` connect `roomStore.ts` to `package.json`, `protocol.ts`, `App.vue`, `avatar.ts`, `joinConfig.ts`, `avatarImage.ts`?**
-  _High betweenness centrality (0.288) - this node is a cross-community bridge._
+- **Why does `@jest/globals` connect `protocol.ts` to `package.json`, `roomStore.ts`, `useAppView.test.ts`, `App.vue`, `joinConfig.ts`, `avatarImage.ts`?**
+  _High betweenness centrality (0.282) - this node is a cross-community bridge._
 - **Are the 21 inferred relationships involving `Phase 1 — Identity & rooms` (e.g. with `formatRoomCode()` and `isValidHostUrl()`) actually correct?**
   _`Phase 1 — Identity & rooms` has 21 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `../tsconfig.base.json`, `../tsconfig.base.json` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.07936507936507936 - nodes in this community are weakly interconnected._
-- **Why does `Phase 1 — Identity & rooms` connect `joinConfig.ts` to `roomStore.ts`, `protocol.ts`, `App.vue`, `PLAN — drawing-with-friends (normative spec)`, `avatarImage.ts`?**
-  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+- **Why does `Phase 1 — Identity & rooms` connect `joinConfig.ts` to `roomStore.ts`, `protocol.ts`, `useAppView.test.ts`, `App.vue`, `PLAN — drawing-with-friends (normative spec)`, `avatarImage.ts`?**
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `registerRoomHandlers()` (e.g. with `.createRoom()` and `.getRoom()`) actually correct?**
   _`registerRoomHandlers()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **Should `client/package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.1067193675889328 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08620689655172414 - nodes in this community are weakly interconnected._

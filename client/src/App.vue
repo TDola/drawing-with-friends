@@ -1,17 +1,25 @@
 <script setup lang="ts">
-// T11 (C1): root component — thin view switch over the T10 state machine.
-// Owns the live session (socket + room snapshot) so later screens
-// (T13 lobby, T32/T33 game) can share one socket.
-import { ref } from 'vue';
+// T11 (C1) + T13 (C2): root component — thin view switch over the T10
+// state machine. Owns the live session: the socket (T09) and the room
+// snapshot (T13 useRoomState, kept live from R8 events) so later screens
+// (T32/T33 game) can share the same socket and state.
+import { computed, ref } from 'vue';
 import type { RoomState } from '../../shared/src/protocol.ts';
 import JoinHome from './components/JoinHome.vue';
+import Lobby from './components/Lobby.vue';
 import { useAppView } from './composables/useAppView.ts';
 import type { GameSocket } from './composables/useSocket.ts';
+import { useRoomState } from './composables/useRoomState.ts';
 
 // Destructured so `view` is a top-level ref binding (auto-unwrapped in the
 // template); `go`/`reset` are the T10 state machine controls.
 const { view, go, reset } = useAppView();
-const session = ref<{ socket: GameSocket; state: RoomState } | null>(null);
+const socket = ref<GameSocket | null>(null);
+const room = useRoomState(null);
+// Top-level ref binding so the template auto-unwraps it (and vue-tsc sees
+// `RoomState | null`, not `Ref<...>`).
+const roomState = room.state;
+const mySocketId = computed(() => socket.value?.id ?? '');
 
 function handleJoined(payload: { socket: GameSocket; state: RoomState }): void {
   if (!go('lobby')) {
@@ -19,13 +27,27 @@ function handleJoined(payload: { socket: GameSocket; state: RoomState }): void {
     payload.socket.disconnect();
     return;
   }
-  session.value = payload;
+  socket.value = payload.socket;
+  // R7: the join ack snapshot is authoritative; R8 events keep it live.
+  room.set(payload.state);
+  room.attach(payload.socket);
 }
 
 function leaveRoom(): void {
-  session.value?.socket.disconnect();
-  session.value = null;
+  room.detach();
+  room.clear();
+  socket.value?.disconnect();
+  socket.value = null;
   reset();
+}
+
+/** Host pressed "Start game" in the lobby → C3 start view (form is T32). */
+function startGame(): void {
+  go('start');
+}
+
+function backToLobby(): void {
+  go('lobby');
 }
 </script>
 
@@ -40,27 +62,31 @@ function leaveRoom(): void {
       @joined="handleJoined"
     />
 
-    <!-- Lobby placeholder (T13 replaces this with components/Lobby.vue).
-         Shows the generated room code — it IS the sharing mechanism (C2). -->
+    <!-- T13 (C2): lobby — room code, live player list, host banner, start.
+         The socket + snapshot it renders live from R8 events is owned here. -->
+    <Lobby
+      v-else-if="view === 'lobby'"
+      :state="roomState"
+      :my-socket-id="mySocketId"
+      @start="startGame"
+      @leave="leaveRoom"
+    />
+
+    <!-- C3 placeholder: the start FORM (words/rounds/roundTime, T30/T32)
+         replaces this once the game phase lands. -->
     <section
-      v-else-if="view === 'lobby' && session !== null"
-      class="lobby"
+      v-else-if="view === 'start'"
+      class="start"
     >
-      <p class="lobby__label">
-        Room code — share it with your friends:
-      </p>
-      <p class="lobby__code">
-        {{ session.state.code }}
-      </p>
       <p class="muted">
-        Waiting for players — the full lobby arrives in T13.
+        Start form arrives in T32.
       </p>
       <button
         type="button"
         class="btn"
-        @click="leaveRoom"
+        @click="backToLobby"
       >
-        Leave room
+        Back to lobby
       </button>
     </section>
 
@@ -77,16 +103,10 @@ function leaveRoom(): void {
 .app__title {
   margin-top: 0;
 }
-.lobby {
+.start {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   align-items: flex-start;
-}
-.lobby__code {
-  font-size: 3rem;
-  font-weight: 700;
-  letter-spacing: 0.35em;
-  margin: 0;
 }
 </style>
