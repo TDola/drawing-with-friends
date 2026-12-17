@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797469177.9061737,
-    "seen": 1797469798.513061,
-    "ast_hash": "bd732acde674d60a8256a638ad8fade8",
+    "mtime": 1797509602.6412058,
+    "seen": 1797512934.1410189,
+    "ast_hash": "9d4a64e919dd713446f34c469dcc7098",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -231,6 +231,18 @@
     "mtime": 1797509512.8300214,
     "seen": 1797509590.9331508,
     "ast_hash": "bb3a14190cd086934581475fbdc87bf0",
+    "semantic_hash": ""
+  },
+  "client/src/composables/useSocket.ts": {
+    "mtime": 1797512780.1113572,
+    "seen": 1797512934.1409786,
+    "ast_hash": "c21d6037542fa07c2c71e164d24927e8",
+    "semantic_hash": ""
+  },
+  "client/test/useSocket.test.ts": {
+    "mtime": 1797512891.2765124,
+    "seen": 1797512934.1409895,
+    "ast_hash": "d98f0942d39a7668b1729aad06946f99",
     "semantic_hash": ""
   },
   "package-lock.json": {
