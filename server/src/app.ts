@@ -2,6 +2,8 @@ import { createServer, type Server as HttpServer } from 'node:http';
 import express from 'express';
 import { Server as SocketServer } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/src/protocol.ts';
+import { BoardStore } from './board/boardStore.ts';
+import { registerBoardHandlers } from './handlers/boardHandlers.ts';
 import { registerRoomHandlers } from './handlers/roomHandlers.ts';
 import { RoomStore } from './rooms/roomStore.ts';
 
@@ -15,6 +17,7 @@ export interface App {
   http: HttpServer;
   io: SocketServer<ClientToServerEvents, ServerToClientEvents>;
   store: RoomStore;
+  board: BoardStore;
 }
 
 /** Builds (but does not start) the HTTP + Socket.IO server. Keeps listen() out for testability. */
@@ -33,6 +36,8 @@ export function createApp(options: AppOptions): App {
     cors: { origin: options.clientOrigin.split(',') },
   });
   const store = new RoomStore();
-  registerRoomHandlers(io, store);
-  return { http, io, store };
+  const board = new BoardStore();
+  registerBoardHandlers(io, store, board);
+  registerRoomHandlers(io, store, board);
+  return { http, io, store, board };
 }

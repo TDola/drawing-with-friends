@@ -20,7 +20,6 @@
 //   denial is emitted as a visible notice.
 import type { Server as IoServer, Socket } from 'socket.io';
 import type {
-  BoardPrimitive,
   ClientToServerEvents,
   Player,
   RoomJoinDeniedReason,
@@ -30,6 +29,7 @@ import type {
 } from '../../../shared/src/protocol.ts';
 import { validateAvatar } from '../rooms/avatar.ts';
 import type { Room, RoomStore } from '../rooms/roomStore.ts';
+import type { BoardStore } from '../board/boardStore.ts';
 
 type Io = IoServer<ClientToServerEvents, ServerToClientEvents>;
 type RoomSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
@@ -55,14 +55,14 @@ function toPlayer(room: Room, socketId: string): Player | undefined {
 }
 
 /** Authoritative full snapshot (R7): every seat, in join order. */
-function toState(room: Room, board: readonly BoardPrimitive[] = []): RoomState {
+function toState(room: Room, board: BoardStore): RoomState {
   return {
     code: room.code,
     players: room.players
       .map((p) => toPlayer(room, p.socketId))
       .filter((p): p is Player => p !== undefined),
     // R12: the join snapshot MUST carry the full board list in draw order.
-    board: [...board],
+    board: board.snapshot(room.code),
   };
 }
 
@@ -93,7 +93,7 @@ function rejectJoin(
 }
 
 /** Register the Phase-1 room handlers on `io`. */
-export function registerRoomHandlers(io: Io, store: RoomStore): void {
+export function registerRoomHandlers(io: Io, store: RoomStore, board: BoardStore): void {
   io.on('connection', (socket: RoomSocket) => {
     // ---------------------------------------------------------------- join
     socket.on('room:join', (payload: unknown, ack?: (result: RoomJoinResult) => void) => {
@@ -173,10 +173,10 @@ export function registerRoomHandlers(io: Io, store: RoomStore): void {
       // joiner's own state arrives via the ack, which is authoritative, R7).
       if (isNewSeat) {
         socket.broadcast.to(room.code).emit('player:joined', self);
-        socket.broadcast.to(room.code).emit('room:state', toState(room));
+        socket.broadcast.to(room.code).emit('room:state', toState(room, board));
       }
 
-      safeAck({ ok: true, state: toState(room) });
+      safeAck({ ok: true, state: toState(room, board) });
     });
 
     // -------------------------------------------------------------- avatar
@@ -209,7 +209,11 @@ export function registerRoomHandlers(io: Io, store: RoomStore): void {
       io.to(room.code).emit('player:left', socket.id);
       // Snapshot keeps `isHost` consistent when the leaver held the seat
       // and the host seat passed to the oldest member (R5).
-      io.to(room.code).emit('room:state', toState(room));
+      io.to(room.code).emit('room:state', toState(room, board));
+      // Room closed with its last seat: drop the board too (no leak).
+      if (left.roomClosed) {
+        board.remove(room.code);
+      }
     });
   });
 }
