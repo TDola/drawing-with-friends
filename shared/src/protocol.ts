@@ -37,6 +37,13 @@ export interface RoomState {
 
 /** `room:join` (R8). `hostKey`/`avatar` are optional; a bad key or avatar never blocks joining. */
 export interface RoomJoinPayload {
+  /**
+   * Room code (4–6 unambiguous chars) to join — `''` means CREATE: the
+   * server generates the code (the client's "create room" flow). A
+   * well-formed code with no matching room is denied (`room-not-found`),
+   * so a mistyped code never creates a ghost room. Re-joining your own
+   * room is idempotent (fresh snapshot, R7).
+   */
   code: string;
   name: string;
   hostKey?: string;
@@ -58,11 +65,11 @@ export interface AvatarSetPayload {
 // Results & reasons
 // ---------------------------------------------------------------------------
 
-/** Why a join was denied (R3, R8). Wrong host key is NOT a denial reason (R5). */
+/** Why a join was denied (R3, R8). Wrong host key is NOT a denial reason (R5).
+ * Rooms have no seat cap (R3), so there is no 'room-full' reason. */
 export type RoomJoinDeniedReason =
   | 'bad-code'
   | 'room-not-found'
-  | 'room-full'
   | 'already-in-room'
   | 'bad-name';
 

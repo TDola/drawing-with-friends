@@ -2,16 +2,30 @@ import { createServer, type Server as HttpServer } from 'node:http';
 import express from 'express';
 import { Server as SocketServer } from 'socket.io';
 import type { ClientToServerEvents, ServerToClientEvents } from '../../shared/src/protocol.ts';
+import { registerRoomHandlers } from './handlers/roomHandlers.ts';
+import { RoomStore } from './rooms/roomStore.ts';
+
+export interface AppOptions {
+  clientOrigin: string;
+  /** The server's single host key (R4) stamped onto new rooms. */
+  hostKey: string;
+  /** When set (R1, `SERVE_CLIENT=1`), the built client is served from this dir at `/`. */
+  clientDistDir?: string;
+}
 
 export interface App {
   http: HttpServer;
   io: SocketServer<ClientToServerEvents, ServerToClientEvents>;
+  store: RoomStore;
 }
 
 /** Builds (but does not start) the HTTP + Socket.IO server. Keeps listen() out for testability. */
-export function createApp(options: { clientOrigin: string }): App {
+export function createApp(options: AppOptions): App {
   const app = express();
   app.disable('x-powered-by');
+  if (options.clientDistDir !== undefined) {
+    app.use(express.static(options.clientDistDir));
+  }
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
@@ -20,5 +34,7 @@ export function createApp(options: { clientOrigin: string }): App {
   const io = new SocketServer<ClientToServerEvents, ServerToClientEvents>(http, {
     cors: { origin: options.clientOrigin.split(',') },
   });
-  return { http, io };
+  const store = new RoomStore();
+  registerRoomHandlers(io, store, options.hostKey);
+  return { http, io, store };
 }

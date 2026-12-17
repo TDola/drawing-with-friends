@@ -1,17 +1,17 @@
 # Graph Report - drawing-with-friends  (2026-12-16)
 
 ## Corpus Check
-- 34 files · ~10,845 words
+- 36 files · ~14,327 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .example 1)
 
 ## Summary
-- 253 nodes · 327 edges · 18 communities (15 shown, 3 thin omitted)
-- Extraction: 94% EXTRACTED · 6% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.92)
+- 277 nodes · 405 edges · 17 communities (15 shown, 2 thin omitted)
+- Extraction: 93% EXTRACTED · 7% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2ca79a02`
+- Built from commit: `97f4571f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -29,43 +29,42 @@
 - AGENTS.md — client/
 - avatar.ts
 - docs/AGENTS.md
-- PLAN — drawing-with-friends (normative spec)
-- RoomStore
+- Tasks — drawing-with-friends
+- roomHandlers.ts
 - AGENTS.md — server/
-- formatRoomCode.test.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `compilerOptions` - 15 edges
-2. `RoomStore` - 13 edges
-3. `scripts` - 13 edges
-4. `Phase 1 — Identity & rooms` - 10 edges
-5. `AGENTS.md — Drawing With Friends (root)` - 9 edges
-6. `PLAN — drawing-with-friends (normative spec)` - 8 edges
-7. `@jest/globals` - 8 edges
-8. `Tasks — drawing-with-friends` - 7 edges
-9. `ClientToServerEvents` - 6 edges
-10. `ServerToClientEvents` - 6 edges
+1. `registerRoomHandlers()` - 18 edges
+2. `RoomStore` - 17 edges
+3. `compilerOptions` - 15 edges
+4. `scripts` - 13 edges
+5. `Phase 1 — Identity & rooms` - 10 edges
+6. `@jest/globals` - 9 edges
+7. `AGENTS.md — Drawing With Friends (root)` - 9 edges
+8. `ClientToServerEvents` - 8 edges
+9. `ServerToClientEvents` - 8 edges
+10. `PLAN — drawing-with-friends (normative spec)` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Phase 1 — Identity & rooms` --references--> `Player`  [INFERRED]
-  docs/tasks.md → shared/src/protocol.ts
-- `Phase 1 — Identity & rooms` --references--> `RoomState`  [INFERRED]
-  docs/tasks.md → shared/src/protocol.ts
-- `Phase 1 — Identity & rooms` --references--> `RoomJoinPayload`  [INFERRED]
-  docs/tasks.md → shared/src/protocol.ts
+- `Phase 1 — Identity & rooms` --references--> `RoomStore`  [INFERRED]
+  docs/tasks.md → server/src/rooms/roomStore.ts
 - `Phase 1 — Identity & rooms` --references--> `HostClaimPayload`  [INFERRED]
   docs/tasks.md → shared/src/protocol.ts
 - `Phase 1 — Identity & rooms` --references--> `AvatarSetPayload`  [INFERRED]
+  docs/tasks.md → shared/src/protocol.ts
+- `Phase 1 — Identity & rooms` --references--> `Player`  [INFERRED]
+  docs/tasks.md → shared/src/protocol.ts
+- `Phase 1 — Identity & rooms` --references--> `RoomState`  [INFERRED]
   docs/tasks.md → shared/src/protocol.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (18 total, 3 thin omitted)
+## Communities (17 total, 2 thin omitted)
 
 ### Community 0 - "package.json"
-Cohesion: 0.08
-Nodes (33): description, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, eslint-plugin-vue@^10.13.0, globals@^17.15.0, jest@^30.5.2, npm-run-all2@^9.1.0 (+25 more)
+Cohesion: 0.07
+Nodes (36): formatRoomCode(), description, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, eslint-plugin-vue@^10.13.0, globals@^17.15.0, jest@^30.5.2 (+28 more)
 
 ### Community 1 - "client/package.json"
 Cohesion: 0.09
@@ -80,12 +79,12 @@ Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, esModuleInterop, exactOptionalPropertyTypes, isolatedModules, module, moduleResolution, noEmit (+7 more)
 
 ### Community 4 - "roomStore.ts"
-Cohesion: 0.12
-Nodes (22): @jest/globals@^30.5.2, @jest/globals, claimHost(), ClaimResult, isHost(), releaseHost(), ALPHABET, AvatarResult (+14 more)
+Cohesion: 0.09
+Nodes (26): 1. Invariants (apply to every feature), 2. Topology & identity, 3. Board (shared drawing), 4. Game, 5. Client screens, 6. Non-goals (do not build unless asked), 7. Definition of done (per task, see `docs/tasks.md`), PLAN — drawing-with-friends (normative spec) (+18 more)
 
 ### Community 5 - "protocol.ts"
 Cohesion: 0.09
-Nodes (24): Phase 1 — Identity & rooms, Phase 2 — Shared drawing, Phase 3 — Game, Phase 4 — Hardening, Rules for EVERY task, Setup, Tasks — drawing-with-friends, Conventions (+16 more)
+Nodes (24): Phase 1 — Identity & rooms, Conventions, App, AppOptions, createApp(), { http }, options, port (+16 more)
 
 ### Community 6 - "scripts"
 Cohesion: 0.15
@@ -111,13 +110,13 @@ Nodes (5): AGENTS.md — client/, Commands, Rules, Structure, Testing
 Cohesion: 0.23
 Nodes (8): ALLOWED_MIMES, AvatarValidationReason, AvatarValidationResult, DataUrlParts, initialsFromName(), MAX_AVATAR_BYTES, parseDataUrl(), validateAvatar()
 
-### Community 14 - "PLAN — drawing-with-friends (normative spec)"
-Cohesion: 0.22
-Nodes (8): 1. Invariants (apply to every feature), 2. Topology & identity, 3. Board (shared drawing), 4. Game, 5. Client screens, 6. Non-goals (do not build unless asked), 7. Definition of done (per task, see `docs/tasks.md`), PLAN — drawing-with-friends (normative spec)
+### Community 14 - "Tasks — drawing-with-friends"
+Cohesion: 0.29
+Nodes (6): Phase 2 — Shared drawing, Phase 3 — Game, Phase 4 — Hardening, Rules for EVERY task, Setup, Tasks — drawing-with-friends
 
-### Community 15 - "RoomStore"
-Cohesion: 0.31
-Nodes (3): RoomStore, freshRoom(), createRoom()
+### Community 15 - "roomHandlers.ts"
+Cohesion: 0.18
+Nodes (13): Io, isRecord(), mapJoinFailure(), registerRoomHandlers(), rejectJoin(), RoomSocket, toPlayer(), toState() (+5 more)
 
 ### Community 16 - "AGENTS.md — server/"
 Cohesion: 0.33
@@ -125,23 +124,23 @@ Nodes (5): AGENTS.md — server/, Native TypeScript rules (Node strips types; it
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `../tsconfig.base.json`, `../tsconfig.base.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 128 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 137 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **2 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@jest/globals` connect `roomStore.ts` to `package.json`, `formatRoomCode.test.ts`, `avatar.ts`, `protocol.ts`?**
-  _High betweenness centrality (0.238) - this node is a cross-community bridge._
-- **Are the 9 inferred relationships involving `Phase 1 — Identity & rooms` (e.g. with `RoomStore` and `AvatarSetPayload`) actually correct?**
-  _`Phase 1 — Identity & rooms` has 9 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `@jest/globals` connect `package.json` to `avatar.ts`, `roomStore.ts`, `protocol.ts`?**
+  _High betweenness centrality (0.274) - this node is a cross-community bridge._
+- **Are the 8 inferred relationships involving `registerRoomHandlers()` (e.g. with `.createRoom()` and `.getRoom()`) actually correct?**
+  _`registerRoomHandlers()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `../tsconfig.base.json`, `../tsconfig.base.json` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.08235294117647059 - nodes in this community are weakly interconnected._
-- **Why does `RoomStore` connect `RoomStore` to `roomStore.ts`, `protocol.ts`?**
-  _High betweenness centrality (0.090) - this node is a cross-community bridge._
+  _Cohesion score 0.07179487179487179 - nodes in this community are weakly interconnected._
+- **Why does `socket.io-client` connect `client/package.json` to `protocol.ts`?**
+  _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **Should `client/package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.08620689655172414 - nodes in this community are weakly interconnected._
-- **Why does `Phase 1 — Identity & rooms` connect `protocol.ts` to `RoomStore`?**
-  _High betweenness centrality (0.078) - this node is a cross-community bridge._
+- **Why does `scripts` connect `scripts` to `package.json`?**
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._

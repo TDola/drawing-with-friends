@@ -13,8 +13,7 @@
   "11": "avatar.ts",
   "12": "docs/AGENTS.md",
   "13": "jest.config.mjs",
-  "14": "PLAN — drawing-with-friends (normative spec)",
-  "15": "RoomStore",
-  "16": "AGENTS.md — server/",
-  "17": "formatRoomCode.test.ts"
+  "14": "Tasks — drawing-with-friends",
+  "15": "roomHandlers.ts",
+  "16": "AGENTS.md — server/"
 }

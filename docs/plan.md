@@ -20,7 +20,7 @@ Audience: AI agents. This is the WHAT. Task order and slicing: `docs/tasks.md`. 
 
 - R1: Server MUST run on any machine and serve the built client at `/` when `SERVE_CLIENT=1`. Dev mode: Vite proxies (no static serving).
 - R2: Two client modes. **Served** (same-origin): no URL prompt, connect `io()`. **Standalone** (any other origin): require host URL, validate as URL, persist in `localStorage`, connect `io(hostUrl)`. One `useSocket` composable hides the difference.
-- R3: Rooms: code = 4–6 chars from unambiguous alphabet (no `0/O/1/I`); multiple rooms per server; ≤8 seats; one seat per socket; name 3–24 chars.
+- R3: Rooms: code = 4–6 chars from unambiguous alphabet (no `0/O/1/I`); multiple rooms per server; **no seat cap** (a room must comfortably hold 30+ players and accept joins mid-game); one seat per socket; name 3–24 chars.
 - R4: Host key: 8-char unambiguous code, generated at startup via `node:crypto` unless `HOST_KEY` env is set; logged to console ONCE at startup; compared with `crypto.timingSafeEqual` (length-safe wrapper).
 - R5: Host seat: granted by presenting correct key at join or via `host:claim`. Re-claimable any time (refresh/disconnect case). One seat at a time; a new claim displaces the holder. Wrong key → guest + visible notice, NEVER blocked from joining. `room:state` exposes `isHost` per player, never the key.
 - R6: Avatar: optional at join, changeable in lobby. Client downscales to 64×64 data URL (png/jpeg/webp). Server validates mime + ≤16 KB, else reject (keep seat, no avatar). In-memory only. Never logged. Initials fallback for display.

@@ -1,7 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import {
   RoomStore,
-  MAX_SEATS,
   NAME_MIN_LEN,
   NAME_MAX_LEN,
   type Room,
@@ -102,15 +101,16 @@ describe('RoomStore.joinRoom', () => {
     expect(store.joinRoom('ZZ99', 'alice', 's1').ok).toBe(false);
   });
 
-  it('enforces the 8-seat cap', () => {
+  it('has no seat cap: a 30-player department all fits (R3)', () => {
     const store = new RoomStore();
     const room = createRoom(store);
-    for (let i = 1; i <= MAX_SEATS; i += 1) {
+    for (let i = 1; i <= 30; i += 1) {
       expect(join(store, room, `player${i}`, `s${i}`).ok).toBe(true);
     }
-    const overflow = join(store, room, 'player9', 's9');
-    expect(overflow.ok).toBe(false);
-    if (!overflow.ok) expect(overflow.reason).toBe('full');
+    expect(room.players).toHaveLength(30);
+    // …and a late 31st seat (mid-game joiner) is accepted too.
+    expect(join(store, room, 'player31', 's31').ok).toBe(true);
+    expect(room.players).toHaveLength(31);
   });
 
   it('makes re-joining the same room idempotent (no dup seat)', () => {

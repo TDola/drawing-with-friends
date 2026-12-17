@@ -2,8 +2,6 @@
 // (T07) validates wire input and delegates here.
 import { CODE_ALPHABET, generateCode } from '../util/codes.ts';
 
-/** Max seats per room (R3). */
-export const MAX_SEATS = 8;
 /** Name length bounds (R3). */
 export const NAME_MIN_LEN = 3;
 export const NAME_MAX_LEN = 24;
@@ -40,7 +38,7 @@ export type JoinResult =
   | { ok: true; room: Room }
   | {
       ok: false;
-      reason: 'not-found' | 'full' | 'already-in-room' | 'bad-name' | 'bad-socket';
+      reason: 'not-found' | 'already-in-room' | 'bad-name' | 'bad-socket';
     };
 
 export type LeaveResult =
@@ -52,8 +50,9 @@ export type AvatarResult =
   | { ok: false; reason: 'not-in-room' };
 
 /**
- * In-memory room store: create, join, leave, presence, ≤8 seats,
- * one seat per socket, room lookup (R3).
+ * In-memory room store: create, join, leave, presence, NO seat cap
+ * (R3: a room must comfortably hold 30+ people and accept mid-game
+ * joins), one seat per socket, room lookup (R3).
  *
  * Concurrency model: single process, synchronous methods — no locks needed.
  */
@@ -159,10 +158,6 @@ export class RoomStore {
       return existing === room.code
         ? { ok: true, room }
         : { ok: false, reason: 'already-in-room' };
-    }
-
-    if (room.players.length >= MAX_SEATS) {
-      return { ok: false, reason: 'full' };
     }
 
     room.players.push({ socketId, name, avatar: null, joinedAt: Date.now() });
