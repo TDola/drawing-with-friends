@@ -5,14 +5,12 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { createApp, type App } from '../src/app.ts';
 
-const HOST_KEY = '23456789';
-
 describe('createApp', () => {
   let app: App;
   let port: number;
 
   beforeAll(async () => {
-    app = createApp({ clientOrigin: 'http://localhost:5173', hostKey: HOST_KEY });
+    app = createApp({ clientOrigin: 'http://localhost:5173' });
     await new Promise<void>((resolve) => app.http.listen(0, resolve));
     port = (app.http.address() as AddressInfo).port;
   });
@@ -37,7 +35,6 @@ describe('createApp with clientDistDir (R1 static serving)', () => {
     writeFileSync(path.join(distDir, 'index.html'), '<html>dwf</html>');
     app = createApp({
       clientOrigin: 'http://localhost:5173',
-      hostKey: HOST_KEY,
       clientDistDir: distDir,
     });
     await new Promise<void>((resolve) => app.http.listen(0, resolve));

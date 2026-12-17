@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@jest/globals';
-import { CODE_ALPHABET, generateCode, compareSecret } from '../src/util/codes.ts';
+import { CODE_ALPHABET, generateCode } from '../src/util/codes.ts';
 
 describe('CODE_ALPHABET', () => {
   it('contains no 0/O/1/I characters', () => {
@@ -44,30 +44,5 @@ describe('generateCode', () => {
     expect(() => generateCode(65)).toThrow(TypeError);
     expect(() => generateCode(2.5)).toThrow(TypeError);
     expect(() => generateCode(NaN)).toThrow(TypeError);
-  });
-});
-
-describe('compareSecret', () => {
-  it('is true for identical secrets', () => {
-    expect(compareSecret('AB23CD45', 'AB23CD45')).toBe(true);
-    expect(compareSecret('', '')).toBe(true);
-  });
-
-  it('is false when one character differs', () => {
-    expect(compareSecret('AB23CD45', 'AB23CD46')).toBe(false);
-    expect(compareSecret('AB23CD45', 'BB23CD45')).toBe(false);
-  });
-
-  it('is false for unequal lengths (does not throw)', () => {
-    expect(compareSecret('ABC', 'ABCD')).toBe(false);
-    expect(compareSecret('ABCD', 'ABC')).toBe(false);
-    expect(compareSecret('', 'AB')).toBe(false);
-    expect(compareSecret('AB', '')).toBe(false);
-  });
-
-  it('is false for different unicode secrets', () => {
-    expect(compareSecret('aé', 'aé')).toBe(true);
-    expect(compareSecret('aé', 'ae')).toBe(false);
-    expect(compareSecret('aé', 'a')).toBe(false);
   });
 });

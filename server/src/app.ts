@@ -7,8 +7,6 @@ import { RoomStore } from './rooms/roomStore.ts';
 
 export interface AppOptions {
   clientOrigin: string;
-  /** The server's single host key (R4) stamped onto new rooms. */
-  hostKey: string;
   /** When set (R1, `SERVE_CLIENT=1`), the built client is served from this dir at `/`. */
   clientDistDir?: string;
 }
@@ -35,6 +33,6 @@ export function createApp(options: AppOptions): App {
     cors: { origin: options.clientOrigin.split(',') },
   });
   const store = new RoomStore();
-  registerRoomHandlers(io, store, options.hostKey);
+  registerRoomHandlers(io, store);
   return { http, io, store };
 }

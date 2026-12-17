@@ -7,10 +7,10 @@ import {
 } from '../src/rooms/roomStore.ts';
 import { CODE_ALPHABET } from '../src/util/codes.ts';
 
-const HOST_KEY = 'AB23CD45EF';
+const CREATOR = 'creator-socket';
 
 function createRoom(store: RoomStore, code?: string): Room {
-  const result = store.createRoom({ hostKey: HOST_KEY, code });
+  const result = store.createRoom({ hostSocketId: CREATOR, code });
   if (!result.ok) throw new Error(`createRoom failed: ${result.reason}`);
   return result.room;
 }
@@ -30,15 +30,20 @@ describe('RoomStore.createRoom', () => {
     }
   });
 
-  it('stamps the host key for later claim logic', () => {
+  it('stamps the creator as host (R4)', () => {
     const room = createRoom(new RoomStore());
-    expect(room.hostKey).toBe(HOST_KEY);
+    expect(room.hostHolderSocketId).toBe(CREATOR);
   });
 
-  it('starts empty with no host holder', () => {
+  it('starts empty (the creator is not seated by create)', () => {
     const room = createRoom(new RoomStore());
     expect(room.players).toEqual([]);
-    expect(room.hostHolderSocketId).toBeNull();
+  });
+
+  it('rejects a missing/empty creator socket id', () => {
+    const store = new RoomStore();
+    expect(store.createRoom({ hostSocketId: '' }).ok).toBe(false);
+    expect(store.createRoom({ hostSocketId: 5 as unknown as string }).ok).toBe(false);
   });
 
   it('creates distinct rooms with distinct codes', () => {
@@ -59,7 +64,7 @@ describe('RoomStore.createRoom', () => {
   it('rejects bad codes: wrong length, ambiguous chars, non-string', () => {
     const store = new RoomStore();
     for (const bad of ['ABC', 'ABCDE1', 'AB0C', 'AB1C', 'ABOC', 'ABIC', 'AB-C', 1234, null]) {
-      const result = store.createRoom({ hostKey: HOST_KEY, code: bad as unknown });
+      const result = store.createRoom({ hostSocketId: CREATOR, code: bad as unknown });
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.reason).toBe('bad-code');
     }
@@ -68,7 +73,7 @@ describe('RoomStore.createRoom', () => {
   it('rejects a code that is already taken', () => {
     const store = new RoomStore();
     createRoom(store, 'AB23');
-    const result = store.createRoom({ hostKey: HOST_KEY, code: 'ab23' });
+    const result = store.createRoom({ hostSocketId: CREATOR, code: 'ab23' });
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.reason).toBe('code-taken');
   });
@@ -219,7 +224,18 @@ describe('RoomStore.leaveRoom', () => {
     expect(store.leaveRoom('ghost').ok).toBe(false);
   });
 
-  it('releases the host seat when the holder leaves', () => {
+  it('passes the host seat to the oldest remaining member when the holder leaves (R5)', () => {
+    const store = new RoomStore();
+    const room = createRoom(store);
+    join(store, room, 'alice', 's1');
+    join(store, room, 'bob', 's2');
+    room.hostHolderSocketId = 's1';
+
+    store.leaveRoom('s1');
+    expect(room.hostHolderSocketId).toBe('s2');
+  });
+
+  it('clears the host seat when the holder is the last player', () => {
     const store = new RoomStore();
     const room = createRoom(store);
     join(store, room, 'alice', 's1');

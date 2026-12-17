@@ -1,4 +1,4 @@
-// Socket.IO handler layer for Phase-1 rooms (R1, R5, R7, R8).
+// Socket.IO handler layer for Phase-1 rooms (R1, R4, R5, R7, R8).
 //
 // Thin by design: validates hostile wire input, delegates to the pure
 // modules (T02–T05), emits the R8 events. Handlers never throw on bad
@@ -9,14 +9,15 @@
 // is NOT supported).
 //
 // `room:join` semantics (one event, both flows — see protocol.ts):
-// - `code: ''`       → CREATE: server generates a random 4-char code (R7).
+// - `code: ''`       → CREATE: server generates a random 4-char code and
+//                      the creator becomes the host (R4).
 // - `code: <4-6ch>`  → JOIN that room; well-formed but unknown →
 //                      `room-not-found` (a typo never creates a ghost room).
 // - Idempotent: re-joining the SAME room returns a fresh snapshot (R7).
 // - Rooms have NO seat cap (R3): a 30-person department joins fine, and
 //  players can (re-)join mid-game (T28 snapshot).
-// - A wrong host key or invalid avatar NEVER blocks joining (R5, R6):
-//   the seat is kept and the denial is emitted as a visible notice.
+// - An invalid avatar NEVER blocks joining (R6): the seat is kept and the
+//   denial is emitted as a visible notice.
 import type { Server as IoServer, Socket } from 'socket.io';
 import type {
   ClientToServerEvents,
@@ -27,7 +28,6 @@ import type {
   ServerToClientEvents,
 } from '../../../shared/src/protocol.ts';
 import { validateAvatar } from '../rooms/avatar.ts';
-import { claimHost } from '../rooms/hostSeat.ts';
 import type { Room, RoomStore } from '../rooms/roomStore.ts';
 
 type Io = IoServer<ClientToServerEvents, ServerToClientEvents>;
@@ -38,7 +38,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** Map a stored seat to the wire `Player` shape (R8): `isHost` from the room, key never. */
+/** Map a stored seat to the wire `Player` shape (R8): `isHost` from the room. */
 function toPlayer(room: Room, socketId: string): Player | undefined {
   const seat = room.players.find((p) => p.socketId === socketId);
   if (seat === undefined) {
@@ -89,11 +89,8 @@ function rejectJoin(
   ack({ ok: false, reason });
 }
 
-/**
- * Register the Phase-1 room handlers on `io`.
- * `hostKey` is the server's single host key (T02/R4) stamped onto new rooms.
- */
-export function registerRoomHandlers(io: Io, store: RoomStore, hostKey: string): void {
+/** Register the Phase-1 room handlers on `io`. */
+export function registerRoomHandlers(io: Io, store: RoomStore): void {
   io.on('connection', (socket: RoomSocket) => {
     // ---------------------------------------------------------------- join
     socket.on('room:join', (payload: unknown, ack?: (result: RoomJoinResult) => void) => {
@@ -104,7 +101,6 @@ export function registerRoomHandlers(io: Io, store: RoomStore, hostKey: string):
       const record = isRecord(payload) ? payload : {};
       const code = record['code'];
       const name = record['name'];
-      const presentedKey = record['hostKey'];
       const presentedAvatar = record['avatar'];
 
       // Code: '' (create) or a well-formed 4–6 char code (join). (R3)
@@ -127,8 +123,8 @@ export function registerRoomHandlers(io: Io, store: RoomStore, hostKey: string):
       let isNewSeat = true;
 
       if (normalizedCode === null) {
-        // CREATE flow: server picks the random code (R7, R8).
-        const created = store.createRoom({ hostKey });
+        // CREATE flow: server picks the random code; the creator is host (R4, R7, R8).
+        const created = store.createRoom({ hostSocketId: socket.id });
         if (!created.ok) {
           // Effectively unreachable (5 random 4-char attempts).
           return rejectJoin(socket, safeAck, 'bad-code');
@@ -162,18 +158,7 @@ export function registerRoomHandlers(io: Io, store: RoomStore, hostKey: string):
         }
       }
 
-      // Host key (R5): correct → claim the seat now; wrong → guest + notice.
-      let hostKeyClaimed = false;
-      if (presentedKey !== undefined) {
-        const claim = claimHost(room, socket.id, presentedKey);
-        if (claim.ok) {
-          hostKeyClaimed = true;
-        } else {
-          socket.emit('host:claim:denied', claim.reason);
-        }
-      }
-
-      // Computed AFTER avatar/host changes so `isHost`/`avatar` are final.
+      // Computed AFTER avatar changes so `avatar` is final.
       const self = toPlayer(room, socket.id);
       if (self === undefined) {
         // Defensive: joinRoom just added this seat.
@@ -185,37 +170,10 @@ export function registerRoomHandlers(io: Io, store: RoomStore, hostKey: string):
       // joiner's own state arrives via the ack, which is authoritative, R7).
       if (isNewSeat) {
         socket.broadcast.to(room.code).emit('player:joined', self);
-      }
-      if (hostKeyClaimed) {
-        io.to(room.code).emit('host:claimed', self);
-      }
-      if (isNewSeat || hostKeyClaimed) {
         socket.broadcast.to(room.code).emit('room:state', toState(room));
       }
 
-      safeAck({ ok: true, state: toState(room), hostKeyClaimed });
-    });
-
-    // --------------------------------------------------------------- claim
-    socket.on('host:claim', (payload: unknown) => {
-      const presentedKey = isRecord(payload) ? payload['hostKey'] : undefined;
-      const room = store.roomOfSocket(socket.id);
-      if (room === undefined) {
-        socket.emit('host:claim:denied', 'not-in-room');
-        return;
-      }
-      const claim = claimHost(room, socket.id, presentedKey);
-      if (!claim.ok) {
-        socket.emit('host:claim:denied', claim.reason);
-        return;
-      }
-      const holder = toPlayer(room, socket.id);
-      if (holder === undefined) {
-        return; // Defensive: claimHost just verified membership.
-      }
-      // Displaced holders (if any) learn their new role from the snapshot.
-      io.to(room.code).emit('host:claimed', holder);
-      io.to(room.code).emit('room:state', toState(room));
+      safeAck({ ok: true, state: toState(room) });
     });
 
     // -------------------------------------------------------------- avatar
@@ -246,7 +204,8 @@ export function registerRoomHandlers(io: Io, store: RoomStore, hostKey: string):
       }
       const room = left.left;
       io.to(room.code).emit('player:left', socket.id);
-      // Snapshot keeps `isHost` consistent when the leaver held the seat.
+      // Snapshot keeps `isHost` consistent when the leaver held the seat
+      // and the host seat passed to the oldest member (R5).
       io.to(room.code).emit('room:state', toState(room));
     });
   });

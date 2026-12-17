@@ -1,6 +1,7 @@
 // Pure room presence store (R3). No Socket.IO imports: the handler layer
 // (T07) validates wire input and delegates here.
 import { CODE_ALPHABET, generateCode } from '../util/codes.ts';
+import { transferHost } from './hostSeat.ts';
 
 /** Name length bounds (R3). */
 export const NAME_MIN_LEN = 3;
@@ -19,13 +20,12 @@ export interface RoomPlayer {
   joinedAt: number;
 }
 
-/** A room. `hostKey` is stamped at creation so host claiming (T05) stays pure. */
+/** A room. `hostHolderSocketId` is the creator (R4) or the oldest member after handover (R5). */
 export interface Room {
   code: string;
-  hostKey: string;
   /** Seats in join order. */
   players: RoomPlayer[];
-  /** Socket holding the host seat, or null when unclaimed. */
+  /** Socket holding the host seat, or null when the room is empty. */
   hostHolderSocketId: string | null;
   createdAt: number;
 }
@@ -84,11 +84,14 @@ export class RoomStore {
   }
 
   /**
-   * Create a room. `hostKey` is the server's shared host key (T02), stamped
-   * onto the room so T05 can compare without globals. When `code` is omitted
-   * a random 4-char code is generated (regenerated on the rare collision).
+   * Create a room and stamp `hostSocketId` (the creator) as its host (R4).
+   * The creator is NOT seated here — call `joinRoom` next. When `code` is
+   * omitted a random 4-char code is generated (regenerated on collision).
    */
-  createRoom(options: { hostKey: string; code?: unknown }): CreateResult {
+  createRoom(options: { hostSocketId: string; code?: unknown }): CreateResult {
+    if (typeof options.hostSocketId !== 'string' || options.hostSocketId.length === 0) {
+      return { ok: false, reason: 'bad-code' };
+    }
     const supplied = options.code;
     let code: string | null = null;
 
@@ -116,9 +119,8 @@ export class RoomStore {
 
     const room: Room = {
       code,
-      hostKey: options.hostKey,
       players: [],
-      hostHolderSocketId: null,
+      hostHolderSocketId: options.hostSocketId, // creator is host (R4)
       createdAt: Date.now(),
     };
     this.rooms.set(code, room);
@@ -166,8 +168,9 @@ export class RoomStore {
   }
 
   /**
-   * Leave: remove the socket's seat; clear the host seat if held by this
-   * socket; delete the room when it becomes empty.
+   * Leave: remove the socket's seat; hand over the host seat if held by
+   * this socket (oldest remaining member, R5); delete the room when it
+   * becomes empty.
    */
   leaveRoom(socketId: string): LeaveResult {
     const code = this.socketToRoom.get(socketId);
@@ -183,9 +186,7 @@ export class RoomStore {
 
     room.players = room.players.filter((p) => p.socketId !== socketId);
     this.socketToRoom.delete(socketId);
-    if (room.hostHolderSocketId === socketId) {
-      room.hostHolderSocketId = null;
-    }
+    transferHost(room, socketId); // no-op unless the leaver held the seat
 
     if (room.players.length === 0) {
       this.rooms.delete(room.code);

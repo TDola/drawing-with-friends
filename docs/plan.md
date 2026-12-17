@@ -21,11 +21,11 @@ Audience: AI agents. This is the WHAT. Task order and slicing: `docs/tasks.md`. 
 - R1: Server MUST run on any machine and serve the built client at `/` when `SERVE_CLIENT=1`. Dev mode: Vite proxies (no static serving).
 - R2: Two client modes. **Served** (same-origin): no URL prompt, connect `io()`. **Standalone** (any other origin): require host URL, validate as URL, persist in `localStorage`, connect `io(hostUrl)`. One `useSocket` composable hides the difference.
 - R3: Rooms: code = 4–6 chars from unambiguous alphabet (no `0/O/1/I`); multiple rooms per server; **no seat cap** (a room must comfortably hold 30+ players and accept joins mid-game); one seat per socket; name 3–24 chars.
-- R4: Host key: 8-char unambiguous code, generated at startup via `node:crypto` unless `HOST_KEY` env is set; logged to console ONCE at startup; compared with `crypto.timingSafeEqual` (length-safe wrapper).
-- R5: Host seat: granted by presenting correct key at join or via `host:claim`. Re-claimable any time (refresh/disconnect case). One seat at a time; a new claim displaces the holder. Wrong key → guest + visible notice, NEVER blocked from joining. `room:state` exposes `isHost` per player, never the key.
+- R4: Host = creator. The player who CREATES a room is its host, automatically. There is NO shared secret: any player may start a room (unlimited rooms per server, R3) and become its host. No host key, no `host:claim` event, no `HOST_KEY` env var.
+- R5: Host continuity: one host at a time. When the host leaves or disconnects, the seat passes to the OLDEST remaining member (join order); room empty → room closes (R3). `room:state` exposes `isHost` per player — that is the only host signal. Host-gated actions (board clear R17, `game:start` R18) check `isHost` server-side.
 - R6: Avatar: optional at join, changeable in lobby. Client downscales to 64×64 data URL (png/jpeg/webp). Server validates mime + ≤16 KB, else reject (keep seat, no avatar). In-memory only. Never logged. Initials fallback for display.
 - R7: Reconnect: same code+name from `localStorage` re-joins; join always returns a full authoritative snapshot; room gone → back to lobby.
-- R8: Events (Phase 1): `room:join`(code,name,hostKey?,avatar?) → ack{state, hostKeyClaimed} | `room:join:denied`; `avatar:set` → `avatar:updated`; `host:claim` → `host:claimed` | `host:claim:denied`; broadcasts `player:joined`, `player:left`; snapshot `room:state`.
+- R8: Events (Phase 1): `room:join`(code,name,avatar?) → ack{state} | `room:join:denied`; `avatar:set` → `avatar:updated`; broadcasts `player:joined`, `player:left`, and `room:state` whenever membership or the host seat changes (host handover is visible via `isHost` in the snapshot — no dedicated claim events).
 
 ## 3. Board (shared drawing)
 
@@ -58,8 +58,8 @@ Audience: AI agents. This is the WHAT. Task order and slicing: `docs/tasks.md`. 
 
 ## 5. Client screens
 
-- C1: Home: mode detect (R2); create room (name) or join (name + code + optional host key + optional avatar paste/file). Host key persisted, prefilled next visit.
-- C2: Lobby: room code, live player list (avatar+name, initials fallback), host banner "You are the host ✦", re-claim prompt after refresh/disconnect.
+- C1: Home: mode detect (R2); create room (name + optional avatar paste/file) → server returns the room code to share, creator is host; or join (code + name + optional avatar).
+- C2: Lobby: room code (prominent — it IS the sharing mechanism), live player list (avatar+name, initials fallback), host banner "You are the host ✦".
 - C3: Start (host only): optional game name, words textarea with live parse feedback ("N words found" / rejected entries), rounds input (1–10), roundTime input (10–300), live sufficiency warning (R20) with explicit "start anyway"; non-hosts see "waiting for host".
 - C4: Game drawer view: full word banner, countdown, canvas, tools.
 - C5: Game guesser view: revealed prefix top (unrevealed = blank boxes), **large real-time countdown (R31)**, guess box (Enter submits, stays focused, rapid wrong guesses OK; on correct → lock + local "got it! +N" banner; **red border flashing in the last 5 s, R31**), canvas, wrong-guess feed (avatar+name+guess, dimmed), side list (avatar+name+live score, current drawer marked, solved ✓).

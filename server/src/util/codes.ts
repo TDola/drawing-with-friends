@@ -1,5 +1,5 @@
-// Pure helpers for room codes and host-key comparison (R3, R4).
-import { randomInt, timingSafeEqual } from 'node:crypto';
+// Pure helper for room codes (R3).
+import { randomInt } from 'node:crypto';
 
 /**
  * Unambiguous alphabet: no `0`, `O`, `1`, `I` (easy to confuse when typed
@@ -26,20 +26,4 @@ export function generateCode(len: number): string {
     out += CODE_ALPHABET[randomInt(CODE_ALPHABET.length)];
   }
   return out;
-}
-
-/**
- * Constant-time string comparison for secrets (host keys).
- * Length-safe: unequal lengths return false without throwing, and a
- * dummy comparison absorbs the length-branch timing difference.
- */
-export function compareSecret(a: string, b: string): boolean {
-  const ab = Buffer.from(a, 'utf8');
-  const bb = Buffer.from(b, 'utf8');
-  if (ab.length !== bb.length) {
-    // Same-length dummy comparison so the two paths take comparable time.
-    timingSafeEqual(ab, ab);
-    return false;
-  }
-  return timingSafeEqual(ab, bb);
 }

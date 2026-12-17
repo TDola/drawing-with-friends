@@ -1,4 +1,4 @@
-// T07: socket.io-client integration tests for the room handlers (R1, R5, R7, R8).
+// T07: socket.io-client integration tests for the room handlers (R1, R4, R5, R7, R8).
 // Server listens on port 0; every socket is closed in afterAll.
 import type { AddressInfo } from 'node:net';
 import { io as connect, type Socket } from 'socket.io-client';
@@ -13,8 +13,6 @@ import type {
 } from '../../shared/src/protocol.ts';
 import { createApp, type App } from '../src/app.ts';
 
-const HOST_KEY = '23456789';
-// 1×1 transparent PNG, well under the 16 KB avatar budget (R6).
 const PNG_1X1 =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
@@ -70,10 +68,13 @@ async function join(socket: TypedSocket, payload: unknown): Promise<RoomJoinResu
   return await socket.emitWithAck('room:join', payload as RoomJoinPayload);
 }
 
-/** Find the socket whose OWN seat has `name` (not just a room that contains a player with that name). */
+/** Find the socket whose OWN seat has `name` (disconnected sockets are skipped). */
 function seatOf(name: string): TypedSocket {
   const socket = sockets.find((s) => {
-    const room = app.store.roomOfSocket(idOf(s));
+    if (s.id === undefined) {
+      return false;
+    }
+    const room = app.store.roomOfSocket(s.id);
     return room !== undefined && room.players.some((p) => p.name === name && p.socketId === s.id);
   });
   if (socket === undefined) {
@@ -89,7 +90,7 @@ async function settle(ms = 100): Promise<void> {
 
 describe('room handlers (T07)', () => {
   beforeAll(async () => {
-    app = createApp({ clientOrigin: 'http://localhost:5173', hostKey: HOST_KEY });
+    app = createApp({ clientOrigin: 'http://localhost:5173' });
     await new Promise<void>((resolve) => app.http.listen(0, resolve));
     url = `http://127.0.0.1:${(app.http.address() as AddressInfo).port}`;
   });
@@ -102,11 +103,11 @@ describe('room handlers (T07)', () => {
     await app.io.close();
   });
 
-  it('create: code "" gets a random 4-char room; first seat in snapshot, no host', async () => {
+  it('create: code "" gets a random 4-char room; creator is the host (R4)', async () => {
     const alice = makeSocket();
     await open(alice);
     const res = await join(alice, { code: '', name: 'Alice' });
-    expect(res).toMatchObject({ ok: true, hostKeyClaimed: false });
+    expect(res).toMatchObject({ ok: true });
     if (!res.ok) {
       return;
     }
@@ -116,7 +117,7 @@ describe('room handlers (T07)', () => {
       socketId: alice.id,
       name: 'Alice',
       avatar: null,
-      isHost: false,
+      isHost: true,
     });
     ROOM_AB = res.state.code;
   });
@@ -135,11 +136,13 @@ describe('room handlers (T07)', () => {
     const bob = makeSocket();
     await open(bob);
     const res = await join(bob, { code: ROOM_AB.toLowerCase(), name: 'Bob' });
-    expect(res).toMatchObject({ ok: true, hostKeyClaimed: false });
+    expect(res).toMatchObject({ ok: true });
     if (!res.ok) {
       return;
     }
     expect(res.state.players).toHaveLength(2);
+    // Joining an existing room never grants the host seat (R4).
+    expect(res.state.players.find((p) => p.socketId === bob.id)?.isHost).toBe(false);
     expect(joinedPlayer).toMatchObject({ socketId: bob.id, name: 'Bob' });
     expect(snapshot?.players).toHaveLength(2);
   });
@@ -182,14 +185,8 @@ describe('room handlers (T07)', () => {
     });
     expect(await join(carol, { code: ROOM_AB })).toEqual({ ok: false, reason: 'bad-name' });
 
-    // Carol never got a seat: claiming must say not-in-room.
-    let claimDenied: string | undefined;
-    carol.once('host:claim:denied', (reason: string) => {
-      claimDenied = reason;
-    });
-    carol.emit('host:claim', { hostKey: HOST_KEY });
-    await settle();
-    expect(claimDenied).toBe('not-in-room');
+    // Carol never got a seat.
+    expect(app.store.roomOfSocket(idOf(carol))).toBeUndefined();
   });
 
   it('bad code formats are denied (short, forbidden char, long, missing, non-string)', async () => {
@@ -274,7 +271,7 @@ describe('room handlers (T07)', () => {
     }
   });
 
-  it('join with the correct host key claims the seat: hostKeyClaimed + host:claimed + room:state', async () => {
+  it('legacy hostKey in the payload is ignored: joiner is a guest, no claim events (R4)', async () => {
     const henry = makeSocket();
     await open(henry);
     const created = await join(henry, { code: '', name: 'Henry' });
@@ -282,41 +279,56 @@ describe('room handlers (T07)', () => {
       throw new Error('expected room creation');
     }
     ROOM_D = created.state.code;
-
-    let claimed: Player | undefined;
-    let snapshot: RoomState | undefined;
-    henry.once('host:claimed', (p) => {
-      claimed = p;
-    });
-    henry.once('room:state', (s) => {
-      snapshot = s;
-    });
+    expect(created.state.players.find((p) => p.socketId === henry.id)?.isHost).toBe(true);
 
     const ivy = makeSocket();
     await open(ivy);
-    const res = await join(ivy, { code: ROOM_D, name: 'Ivy', hostKey: HOST_KEY });
-    expect(res).toMatchObject({ ok: true, hostKeyClaimed: true });
-    if (!res.ok) {
-      return;
+    // `host:claim:denied` no longer exists in the protocol; listen raw to
+    // prove the legacy field never triggers any claim notice.
+    let claimDenied: string | undefined;
+    (ivy as unknown as { on(event: string, listener: (reason: string) => void): void }).on(
+      'host:claim:denied',
+      (reason: string) => {
+        claimDenied = reason;
+      },
+    );
+    const res = await join(ivy, { code: ROOM_D, name: 'Ivy', hostKey: '23456789' });
+    expect(res).toMatchObject({ ok: true });
+    if (res.ok) {
+      expect(res.state.players.find((p) => p.socketId === ivy.id)?.isHost).toBe(false);
+      // Henry stays host.
+      expect(res.state.players.find((p) => p.socketId === henry.id)?.isHost).toBe(true);
     }
-    expect(res.state.players.find((p) => p.socketId === ivy.id)?.isHost).toBe(true);
-    expect(claimed).toMatchObject({ socketId: ivy.id, isHost: true });
-    expect(snapshot?.players.find((p) => p.socketId === ivy.id)?.isHost).toBe(true);
+    await settle();
+    expect(claimDenied).toBeUndefined();
   });
 
-  it('join with a WRONG host key: still seated, hostKeyClaimed false, visible notice', async () => {
-    const jake = makeSocket();
-    await open(jake);
-    let notice: string | undefined;
-    jake.once('host:claim:denied', (reason: string) => {
-      notice = reason;
-    });
-    const res = await join(jake, { code: ROOM_D, name: 'Jake', hostKey: '99999999' });
-    expect(res).toMatchObject({ ok: true, hostKeyClaimed: false });
-    if (res.ok) {
-      expect(res.state.players.find((p) => p.socketId === jake.id)?.isHost).toBe(false);
+  it('host handover: host disconnects → seat passes to oldest member, room:state broadcast (R5)', async () => {
+    const sam = makeSocket();
+    await open(sam);
+    const created = await join(sam, { code: '', name: 'Samuel' });
+    if (!created.ok) {
+      throw new Error('expected room creation');
     }
-    expect(notice).toBe('wrong-key');
+    const roomCode = created.state.code;
+
+    const tess = makeSocket();
+    await open(tess);
+    expect(await join(tess, { code: roomCode, name: 'Tess' })).toMatchObject({ ok: true });
+
+    let snapshot: RoomState | undefined;
+    tess.once('room:state', (s) => {
+      snapshot = s;
+    });
+    sam.disconnect();
+    await settle();
+    expect(snapshot?.players.find((p) => p.socketId === tess.id)?.isHost).toBe(true);
+
+    // Room survives with Tess as host, then closes when she leaves too.
+    expect(app.store.getRoom(roomCode)).toBeDefined();
+    tess.disconnect();
+    await settle();
+    expect(app.store.getRoom(roomCode)).toBeUndefined();
   });
 
   it('avatar at join: valid stored, invalid keeps the seat with no avatar', async () => {
@@ -352,58 +364,6 @@ describe('room handlers (T07)', () => {
     if (badMime.ok) {
       expect(badMime.state.players.find((p) => p.socketId === mae.id)?.avatar).toBeNull();
     }
-  });
-
-  it('host:claim: wrong key → wrong-key; non-member → not-in-room; missing payload → wrong-key', async () => {
-    const nate = makeSocket();
-    await open(nate);
-    let nateDenied: string | undefined;
-    nate.once('host:claim:denied', (reason: string) => {
-      nateDenied = reason;
-    });
-    nate.emit('host:claim', { hostKey: HOST_KEY });
-    await settle();
-    expect(nateDenied).toBe('not-in-room');
-
-    const jake = seatOf('Jake');
-    let denied: string | undefined;
-    jake.once('host:claim:denied', (reason: string) => {
-      denied = reason;
-    });
-    jake.emit('host:claim', { hostKey: '99999999' });
-    await settle();
-    expect(denied).toBe('wrong-key');
-
-    const raw = jake as unknown as RawEmitSocket;
-    let rawDenied: string | undefined;
-    jake.once('host:claim:denied', (reason: string) => {
-      rawDenied = reason;
-    });
-    raw.emit('host:claim');
-    await settle();
-    expect(rawDenied).toBe('wrong-key');
-  });
-
-  it('host:claim with correct key: claimed, displaced holder re-flagged, refresh re-claim is a no-op', async () => {
-    const kim = seatOf('Kim');
-    const ivy = seatOf('Ivy');
-
-    let displacedView: RoomState | undefined;
-    ivy.once('room:state', (s) => {
-      displacedView = s;
-    });
-    kim.emit('host:claim', { hostKey: HOST_KEY });
-    await settle();
-    expect(displacedView).toBeDefined();
-    if (displacedView !== undefined) {
-      expect(displacedView.players.find((p) => p.socketId === kim.id)?.isHost).toBe(true);
-      expect(displacedView.players.find((p) => p.socketId === ivy.id)?.isHost).toBe(false);
-    }
-
-    // Refresh/disconnect re-claim (R5): claiming again keeps the same holder.
-    kim.emit('host:claim', { hostKey: HOST_KEY });
-    await settle();
-    expect(app.store.roomOfSocket(idOf(kim))?.hostHolderSocketId).toBe(kim.id);
   });
 
   it('avatar:set: valid → avatar:updated broadcast; invalid → denied, old avatar kept', async () => {
