@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "server/src/app.ts": {
-    "mtime": 1797469350.8877041,
-    "seen": 1797469798.5130394,
-    "ast_hash": "bbf2859fbda99e42faef66065cac9ad1",
+    "mtime": 1797536818.352294,
+    "seen": 1797541388.475631,
+    "ast_hash": "832c10b7781c7eca435b8862601f8b4d",
     "semantic_hash": ""
   },
   "server/src/index.ts": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "shared/src/protocol.ts": {
-    "mtime": 1797469219.5001068,
-    "seen": 1797469798.5130532,
-    "ast_hash": "625ea8fbaef4007835e9123e43ba1f1c",
+    "mtime": 1797535885.3279736,
+    "seen": 1797541388.4756484,
+    "ast_hash": "58e41291523f9f2ce29b95034d9f4255",
     "semantic_hash": ""
   },
   "tsconfig.base.json": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797533149.0253513,
-    "seen": 1797533156.4820511,
-    "ast_hash": "6480c6b7a2485e185800036b0a741651",
+    "mtime": 1797541366.9123576,
+    "seen": 1797541388.475657,
+    "ast_hash": "ee7005602ad53aa6a14c206eac1dc9a1",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "server/src/handlers/roomHandlers.ts": {
-    "mtime": 1797469327.9492898,
-    "seen": 1797469798.5130408,
-    "ast_hash": "c2bcb654cb0025b3d02c1ed799fee05b",
+    "mtime": 1797536841.9571736,
+    "seen": 1797541388.475634,
+    "ast_hash": "ce562e4058a3c079f0fe87733fda2518",
     "semantic_hash": ""
   },
   "server/test/roomHandlers.test.ts": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "client/src/composables/useRoomState.ts": {
-    "mtime": 1797535305.9871511,
-    "seen": 1797535369.561325,
-    "ast_hash": "2f34ba6af9474ab3809af668bc69939d",
+    "mtime": 1797535933.8391192,
+    "seen": 1797541388.4755998,
+    "ast_hash": "3c963d2f316f84ca262b9c5479b43cb7",
     "semantic_hash": ""
   },
   "client/src/lib/playerList.ts": {
@@ -312,15 +312,129 @@
     "semantic_hash": ""
   },
   "client/test/playerList.test.ts": {
-    "mtime": 1797535238.345871,
-    "seen": 1797535369.5613353,
-    "ast_hash": "d4db0b7d26f8e91986c6e2a44b019a2a",
+    "mtime": 1797535977.9798613,
+    "seen": 1797541388.4756205,
+    "ast_hash": "5dcadd3424cf3e0ff22401142c12239b",
     "semantic_hash": ""
   },
   "client/test/useRoomState.test.ts": {
-    "mtime": 1797535218.688944,
-    "seen": 1797535369.5613372,
-    "ast_hash": "417f06c392d041389297e86526abcf7c",
+    "mtime": 1797536006.4294612,
+    "seen": 1797541388.4756234,
+    "ast_hash": "68c320947a510f41f3c9dd981bf7108f",
+    "semantic_hash": ""
+  },
+  "client/src/components/CanvasBoard.vue": {
+    "mtime": 1797541173.7310562,
+    "seen": 1797541388.47559,
+    "ast_hash": "186e4b023d0aa5da93a460b33cef0371",
+    "semantic_hash": ""
+  },
+  "client/src/components/Toolbar.vue": {
+    "mtime": 1797541262.4765458,
+    "seen": 1797541388.4755945,
+    "ast_hash": "f86f3d5426afa1a0e0a2e62301e1117a",
+    "semantic_hash": ""
+  },
+  "client/src/composables/useCanvas.ts": {
+    "mtime": 1797540758.0155585,
+    "seen": 1797541388.4755988,
+    "ast_hash": "099d945723dcea843053775081107337",
+    "semantic_hash": ""
+  },
+  "client/src/lib/boardOps.ts": {
+    "mtime": 1797540776.2755888,
+    "seen": 1797541388.4756045,
+    "ast_hash": "aa8a8642951d32d3834639f75b99bbbc",
+    "semantic_hash": ""
+  },
+  "client/src/lib/canvasMath.ts": {
+    "mtime": 1797537838.7245038,
+    "seen": 1797541388.4756052,
+    "ast_hash": "34a0a88c8906d5bb8936db399550b330",
+    "semantic_hash": ""
+  },
+  "client/src/lib/canvasRender.ts": {
+    "mtime": 1797539068.8916943,
+    "seen": 1797541388.4756062,
+    "ast_hash": "c096a1a39cba02836ac003f230abc30f",
+    "semantic_hash": ""
+  },
+  "client/src/lib/floodFill.ts": {
+    "mtime": 1797538418.9129834,
+    "seen": 1797541388.4756072,
+    "ast_hash": "ffa00717db248c226dd6ace7e7520d0b",
+    "semantic_hash": ""
+  },
+  "client/src/lib/palette.ts": {
+    "mtime": 1797538585.1463532,
+    "seen": 1797541388.4756093,
+    "ast_hash": "7d77b502ffbe45dedf30bc0352fd2dc9",
+    "semantic_hash": ""
+  },
+  "client/test/boardOps.test.ts": {
+    "mtime": 1797539529.9104023,
+    "seen": 1797541388.475613,
+    "ast_hash": "df057635505c7d0ce1bd7cd69c0c9045",
+    "semantic_hash": ""
+  },
+  "client/test/canvasMath.test.ts": {
+    "mtime": 1797537967.7266088,
+    "seen": 1797541388.475614,
+    "ast_hash": "03ca36d1a335c4f362efc87d8fc566bb",
+    "semantic_hash": ""
+  },
+  "client/test/canvasRender.test.ts": {
+    "mtime": 1797540818.247667,
+    "seen": 1797541388.475615,
+    "ast_hash": "a9543ee5ec61b27bbf55497b31b6740a",
+    "semantic_hash": ""
+  },
+  "client/test/floodFill.test.ts": {
+    "mtime": 1797538496.3045118,
+    "seen": 1797541388.4756157,
+    "ast_hash": "a85dc1cdc0f94ba25da917dc1e85e31f",
+    "semantic_hash": ""
+  },
+  "client/test/palette.test.ts": {
+    "mtime": 1797538609.3499582,
+    "seen": 1797541388.4756196,
+    "ast_hash": "35a5234f7f1d7f009b21e379abe4b568",
+    "semantic_hash": ""
+  },
+  "client/test/useCanvas.test.ts": {
+    "mtime": 1797540956.508514,
+    "seen": 1797541388.4756224,
+    "ast_hash": "66506665d10286a13c507985b87e4910",
+    "semantic_hash": ""
+  },
+  "server/src/board/boardStore.ts": {
+    "mtime": 1797536446.5509522,
+    "seen": 1797541388.4756322,
+    "ast_hash": "38376def55717bcbf82c570681c593ea",
+    "semantic_hash": ""
+  },
+  "server/src/handlers/boardHandlers.ts": {
+    "mtime": 1797537483.8071287,
+    "seen": 1797541388.4756331,
+    "ast_hash": "d525ab5e4a77a68e0ae4f41678b5574c",
+    "semantic_hash": ""
+  },
+  "server/test/boardHandlers.test.ts": {
+    "mtime": 1797537483.8081324,
+    "seen": 1797541388.4756422,
+    "ast_hash": "7f864074b12fb1debb82e4e19d957a93",
+    "semantic_hash": ""
+  },
+  "server/test/boardStore.test.ts": {
+    "mtime": 1797536508.6963873,
+    "seen": 1797541388.475643,
+    "ast_hash": "cc2d51af39864010d72883629eacf0b6",
+    "semantic_hash": ""
+  },
+  "docs/decisions/0001-flood-fill-primitives.md": {
+    "mtime": 1797538219.244407,
+    "seen": 1797541388.475655,
+    "ast_hash": "3677938a13bfae3050059c66391a3bcb",
     "semantic_hash": ""
   },
   "package-lock.json": {

@@ -10,7 +10,7 @@
   "8": "AGENTS.md — Drawing With Friends (root)",
   "9": "server/tsconfig.json",
   "10": "AGENTS.md — client/",
-  "11": "useAppView.test.ts",
+  "11": "App.vue",
   "12": "docs/AGENTS.md",
   "13": "jest.config.mjs",
   "14": "FakeSocket",
@@ -18,5 +18,11 @@
   "16": "FakeSocket",
   "17": "PLAN — drawing-with-friends (normative spec)",
   "18": "joinConfig.ts",
-  "19": "avatarImage.ts"
+  "19": "avatarImage.ts",
+  "20": "useCanvas.ts",
+  "21": "boardHandlers.ts",
+  "22": "useCanvas.test.ts",
+  "23": "useCanvas",
+  "24": "boardOps.ts",
+  "25": "floodFill.ts"
 }
