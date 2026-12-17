@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797525100.9229858,
-    "seen": 1797525173.4432094,
-    "ast_hash": "63ce299ec721de9d1e3cf7fe23ec81cd",
+    "mtime": 1797533149.0253513,
+    "seen": 1797533156.4820511,
+    "ast_hash": "6480c6b7a2485e185800036b0a741651",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -258,9 +258,9 @@
     "semantic_hash": ""
   },
   "client/src/components/AvatarPicker.vue": {
-    "mtime": 1797525037.4967873,
-    "seen": 1797525089.4646428,
-    "ast_hash": "6237a0db69abd80f8e6fc73bdc738229",
+    "mtime": 1797532549.0792353,
+    "seen": 1797533156.482007,
+    "ast_hash": "e7a5a1c2ddfc81e78fa9c21c711962d4",
     "semantic_hash": ""
   },
   "client/src/components/JoinHome.vue": {
@@ -279,6 +279,18 @@
     "mtime": 1797525023.1505346,
     "seen": 1797525089.4646559,
     "ast_hash": "8d9c7c9d2ac51ea312adbcad76954697",
+    "semantic_hash": ""
+  },
+  "client/src/lib/avatarImage.ts": {
+    "mtime": 1797532695.0956519,
+    "seen": 1797533156.4820158,
+    "ast_hash": "2e0a82154a709a2e82446d33c803562e",
+    "semantic_hash": ""
+  },
+  "client/test/avatarImage.test.ts": {
+    "mtime": 1797533104.235884,
+    "seen": 1797533156.4820187,
+    "ast_hash": "e66fb456782c2c6ae1f03cb88e1b8dca",
     "semantic_hash": ""
   },
   "package-lock.json": {

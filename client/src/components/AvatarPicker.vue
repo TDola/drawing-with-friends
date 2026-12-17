@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// T11 (C1, R6): optional avatar picker — paste an image or browse a file.
-// Thin by design: the only logic is turning a File into a data URL
-// (FileReader) and surfacing it. Downsizing to the 64×64 / ≤16 KB budget
-// (R6) arrives in T12 (`client/src/lib/avatarImage.ts`); until then the
-// SERVER is the authority and rejects oversized avatars without blocking
-// the join (R6). No canvas here, no state beyond the current data URL.
+// T11 (C1, R6) + T12: optional avatar picker — paste an image or browse a file.
+// Thin by design: the only logic is surfacing the result of the T12 pipeline
+// (`imageToDataUrl` downscales to the 64×64 / ≤16 KB budget, R6) and
+// emitting it. The SERVER remains the authority: oversized/invalid avatars
+// are rejected without blocking the join (seat kept, no avatar). No canvas
+// here, no state beyond the current data URL and a busy flag.
 import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { imageToDataUrl } from '../lib/avatarImage.ts';
 
 const props = defineProps<{
   /** Current avatar as data URL, or null for none (initials fallback, R6). */
@@ -17,7 +18,7 @@ const emit = defineEmits<{
 }>();
 
 const fileInput = ref<HTMLInputElement | null>(null);
-const reading = ref(false);
+const busy = ref(false);
 
 function pickFile(): void {
   fileInput.value?.click();
@@ -27,25 +28,16 @@ function clear(): void {
   emit('update:modelValue', null);
 }
 
-function readAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
-    reader.onerror = () => resolve('');
-    reader.readAsDataURL(file);
-  });
-}
-
 async function acceptFile(file: File | null): Promise<void> {
-  if (file === null || reading.value) return;
-  reading.value = true;
+  if (file === null || busy.value) return;
+  busy.value = true;
   try {
-    const dataUrl = await readAsDataUrl(file);
-    if (dataUrl !== '') {
-      emit('update:modelValue', dataUrl);
+    const result = await imageToDataUrl(file);
+    if (result.ok) {
+      emit('update:modelValue', result.dataUrl);
     }
   } finally {
-    reading.value = false;
+    busy.value = false;
   }
 }
 
