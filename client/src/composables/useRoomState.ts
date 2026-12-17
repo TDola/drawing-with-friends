@@ -24,7 +24,8 @@ export function isRoomState(state: unknown): state is RoomState {
   return (
     typeof q.code === 'string' &&
     Array.isArray(q.players) &&
-    q.players.every(isPlayer)
+    q.players.every(isPlayer) &&
+    Array.isArray(q.board) // R12: the snapshot always carries the board list
   );
 }
 

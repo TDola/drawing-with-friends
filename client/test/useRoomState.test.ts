@@ -20,7 +20,7 @@ function player(
 }
 
 function room(code: string, players: Player[]): RoomState {
-  return { code, players };
+  return { code, players, board: [] };
 }
 
 /** Minimal socket with on/off + an `emit` for tests; tracks registration. */
@@ -78,6 +78,12 @@ describe('isRoomState', () => {
     expect(isRoomState({ code: 'X' })).toBe(false);
     expect(isRoomState({ code: 3, players: [] })).toBe(false);
     expect(isRoomState({ code: 'X', players: [{}] })).toBe(false);
+    expect(isRoomState({ code: 'X', players: [], board: 'nope' })).toBe(false);
+    expect(isRoomState({ code: 'X', players: [], board: 3 })).toBe(false);
+  });
+
+  it('accepts a snapshot with an empty board list (R12)', () => {
+    expect(isRoomState({ code: 'X', players: [], board: [] })).toBe(true);
   });
 });
 
@@ -96,7 +102,7 @@ describe('applyLobbyEvent', () => {
     const before = room('AAAA', [player({ socketId: 'a' })]);
     expect(applyLobbyEvent(before, 'room:state', { nope: 1 })).toBe(before);
     expect(applyLobbyEvent(before, 'room:state', null)).toBe(before);
-    expect(applyLobbyEvent(null, 'room:state', { code: 'X', players: [player()] })).not.toBeNull();
+    expect(applyLobbyEvent(null, 'room:state', { code: 'X', players: [player()], board: [] })).not.toBeNull();
   });
 
   it('player:joined adds a seat and restores join order', () => {

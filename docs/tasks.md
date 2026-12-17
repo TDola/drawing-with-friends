@@ -38,7 +38,7 @@ Legend: `S` = server, `C` = client, `SH` = shared protocol, `DOC` = docs.
 
 ## Phase 2 — Shared drawing
 
-- [ ] **T14 — Board protocol (SH).** `shared/src/protocol.ts`: `Stroke`, `FillOp`, board events per R10. Refs R9–R17.
+- [x] **T14 — Board protocol (SH).** `shared/src/protocol.ts`: `Stroke`, `FillOp`, board events per R10. Refs R9–R17. Done: `BoardPoint`/`BrushTool`/`Stroke`/`FillOp`/`BoardPrimitive` (server-assigned ids, width (0,1], `#RRGGBB`), `RoomState.board` required (R12, client `isRoomState` + fixtures updated); C→S `stroke:begin`(ack `{ok,id}`|`invalid`)/`stroke:point`/`stroke:end`/`fill:apply`/`board:clear`(ack `not-host`) + S→C `stroke:begin`/`stroke:point`(batched)/`stroke:end`/`fill:apply`(FillOp)/`board:cleared`/`board:overflow`(`droppedCount,total`, R11); `npm run check` + coverage green.
 - [ ] **T15 — Board store (S).** `server/src/board/boardStore.ts`: per-room ordered `Stroke|FillOp` list; caps 500 primitives / 1000 points per stroke; overflow → drop oldest + `board:overflow` notify; `append/fill/clear/snapshot`. Refs R9, R11, R12. Tests: caps, overflow drop order, snapshot content, clear.
 - [ ] **T16 — Board handlers (S).** `server/src/handlers/boardHandlers.ts`: validate every stroke/fill payload (types, ranges 0..1, color hex, tool union, batch size) — reject+ignore, never throw; broadcast R10 events; host-gate `board:clear`. Refs R10, R11, R17. Tests: 2 socket clients — live stroke both see, fill both see, malformed payloads rejected, clear non-host denied.
 - [ ] **T17 — Canvas math (C).** `client/src/lib/canvasMath.ts`: `normalize/denormalize` point ↔ 0..1, `thinPoints(points, maxDist)` — pure. Refs R9. Tests: round-trip, degenerate sizes, thinning keeps endpoints.

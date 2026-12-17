@@ -7,6 +7,46 @@
  */
 
 // ---------------------------------------------------------------------------
+// Board primitives (R9, R14, R15)
+// ---------------------------------------------------------------------------
+
+/** A point in board space: both coordinates normalized to 0..1 (R9). */
+export type BoardPoint = [number, number];
+
+/** Draw tools (R15). Fill is a separate primitive kind (R13). */
+export type BrushTool = 'pen' | 'eraser';
+
+/**
+ * A freehand stroke (R9, R14). `id` is SERVER-ASSIGNED (R9). Eraser strokes
+ * are identical in shape and rendered with `destination-out` (R14).
+ * `width` is normalized to (0, 1]; the client maps it to pixel size (R15).
+ */
+export interface Stroke {
+  id: string;
+  /** Ordered points, each [0..1, 0..1]; ≤1000 per stroke (R11). */
+  points: BoardPoint[];
+  /** `#RRGGBB` hex (one of the 12 palette swatches, R16). */
+  color: string;
+  /** Normalized brush width in (0, 1]. */
+  width: number;
+  tool: BrushTool;
+}
+
+/**
+ * A flood fill, stored as seed + color — NOT pixels (R13). `id` is
+ * SERVER-ASSIGNED (R9). Each client renders the shared primitive list, then
+ * floods from the denormalized seed (same list ⇒ same region, R13).
+ */
+export interface FillOp {
+  id: string;
+  seedPoint: BoardPoint;
+  color: string;
+}
+
+/** Any board primitive; per-room ordered list (R9). */
+export type BoardPrimitive = Stroke | FillOp;
+
+// ---------------------------------------------------------------------------
 // Payload shapes
 // ---------------------------------------------------------------------------
 
@@ -29,6 +69,11 @@ export interface RoomState {
   code: string;
   /** Seats in join order. */
   players: Player[];
+  /**
+   * Full board primitive list in draw order (R12): the join snapshot MUST
+   * include the complete list so a late joiner sees the board.
+   */
+  board: BoardPrimitive[];
 }
 
 // ---------------------------------------------------------------------------
@@ -54,6 +99,58 @@ export interface RoomJoinPayload {
 /** `avatar:set` (R8, R6): change my avatar while in the room. */
 export interface AvatarSetPayload {
   avatar: string;
+}
+
+// ---------------------------------------------------------------------------
+// Board payloads (R10, R11, R12, R15, R16, R17)
+// ---------------------------------------------------------------------------
+
+/**
+ * `stroke:begin` (R10): start a new stroke. The server assigns the id (R9)
+ * and returns it via ack so `stroke:point`/`stroke:end` can reference it.
+ * `points` carries the initial point batch (1..1000, R11).
+ */
+export interface StrokeBeginPayload {
+  color: string;
+  width: number;
+  tool: BrushTool;
+  points: BoardPoint[];
+}
+
+/** Ack of `stroke:begin`: server-assigned id on success (R9). */
+export type StrokeBeginResult =
+  | { ok: true; id: string }
+  | { ok: false; reason: 'invalid' };
+
+/** `stroke:point` (R10): a batched chunk of points for an in-flight stroke. */
+export interface StrokePointPayload {
+  id: string;
+  /** Batched points (R10); each [0..1, 0..1]. */
+  points: BoardPoint[];
+}
+
+/** `stroke:end` (R10): finish an in-flight stroke. */
+export interface StrokeEndPayload {
+  id: string;
+}
+
+/** `fill:apply` (R10, R13): flood fill from a normalized seed point. */
+export interface FillApplyPayload {
+  seedPoint: BoardPoint;
+  color: string;
+}
+
+/** `board:clear` (R17) ack: host-gated; non-hosts are denied (R5, R17). */
+export type BoardClearResult =
+  | { ok: true }
+  | { ok: false; reason: 'not-host' };
+
+/** `board:overflow` (R11): the oldest primitives were dropped to keep the cap. */
+export interface BoardOverflowInfo {
+  /** How many oldest primitives were dropped. */
+  droppedCount: number;
+  /** Primitive count in the room after the drop (≤500, R11). */
+  total: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -88,9 +185,19 @@ export type AvatarSetDeniedReason = 'invalid';
 export interface ClientToServerEvents {
   'room:join': (payload: RoomJoinPayload, ack: (result: RoomJoinResult) => void) => void;
   'avatar:set': (payload: AvatarSetPayload) => void;
+  /** Start a stroke; ack carries the server-assigned id (R9, R10). */
+  'stroke:begin': (payload: StrokeBeginPayload, ack: (result: StrokeBeginResult) => void) => void;
+  /** Batched points for an in-flight stroke (R10). */
+  'stroke:point': (payload: StrokePointPayload) => void;
+  /** Finish an in-flight stroke (R10). */
+  'stroke:end': (payload: StrokeEndPayload) => void;
+  /** Apply a flood fill (R10, R13). */
+  'fill:apply': (payload: FillApplyPayload) => void;
+  /** Clear the board — host-gated (R17); ack `not-host` for non-hosts. */
+  'board:clear': (ack: (result: BoardClearResult) => void) => void;
 }
 
-/** Server → client events (R8). */
+/** Server → client events (R8, R10, R11). */
 export interface ServerToClientEvents {
   /** Denied `room:join` (visible notice; the socket is not disconnected). */
   'room:join:denied': (reason: RoomJoinDeniedReason) => void;
@@ -104,4 +211,18 @@ export interface ServerToClientEvents {
   'avatar:set:denied': (reason: AvatarSetDeniedReason) => void;
   /** Broadcast: a player's avatar changed. */
   'avatar:updated': (player: Player) => void;
+
+  // ---- board (R10)
+  /** Broadcast: a new stroke started (meta only; points arrive via `stroke:point`). */
+  'stroke:begin': (stroke: { id: string; color: string; width: number; tool: BrushTool }) => void;
+  /** Broadcast: a batch of points for an in-flight stroke (R10, batched). */
+  'stroke:point': (chunk: { id: string; points: BoardPoint[] }) => void;
+  /** Broadcast: an in-flight stroke finished (the stroke is now part of the board list). */
+  'stroke:end': (id: string) => void;
+  /** Broadcast: a fill was applied; re-render the list, then flood from the seed (R13). */
+  'fill:apply': (op: FillOp) => void;
+  /** Broadcast: the host cleared the board (R17); the board list is now empty. */
+  'board:cleared': () => void;
+  /** Broadcast (R11): oldest primitives dropped to keep the 500 cap. */
+  'board:overflow': (info: BoardOverflowInfo) => void;
 }

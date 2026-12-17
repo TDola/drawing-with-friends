@@ -20,6 +20,7 @@
 //   denial is emitted as a visible notice.
 import type { Server as IoServer, Socket } from 'socket.io';
 import type {
+  BoardPrimitive,
   ClientToServerEvents,
   Player,
   RoomJoinDeniedReason,
@@ -54,12 +55,14 @@ function toPlayer(room: Room, socketId: string): Player | undefined {
 }
 
 /** Authoritative full snapshot (R7): every seat, in join order. */
-function toState(room: Room): RoomState {
+function toState(room: Room, board: readonly BoardPrimitive[] = []): RoomState {
   return {
     code: room.code,
     players: room.players
       .map((p) => toPlayer(room, p.socketId))
       .filter((p): p is Player => p !== undefined),
+    // R12: the join snapshot MUST carry the full board list in draw order.
+    board: [...board],
   };
 }
 
