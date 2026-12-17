@@ -1,0 +1,118 @@
+/* Global styles for the game client (T11 baseline; later phases extend). */
+:root {
+  color-scheme: light dark;
+  --fg: #1c1e26;
+  --bg: #f6f7fb;
+  --card: #ffffff;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --muted: #6b7280;
+  --error: #b91c1c;
+  --line: #d7dae3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e8eaf2;
+    --bg: #14151c;
+    --card: #1e2029;
+    --accent: #818cf8;
+    --accent-fg: #0b0c12;
+    --muted: #9aa1b5;
+    --error: #f87171;
+    --line: #34384a;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.5;
+}
+
+.app {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.field__label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.field input[type='text'] {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+}
+
+.field__code {
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  font-weight: 600;
+}
+
+.btn {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+
+.btn--active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn--ghost {
+  background: transparent;
+}
+
+.notice {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.notice--error {
+  color: var(--error);
+  font-weight: 600;
+}

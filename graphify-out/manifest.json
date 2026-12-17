@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "client/src/App.vue": {
-    "mtime": 1797449279.106602,
-    "seen": 1797450675.053813,
-    "ast_hash": "57da6dd014808172699865799504f2f9",
+    "mtime": 1797525152.6734898,
+    "seen": 1797525173.4431639,
+    "ast_hash": "78b066699f21efb39e9085ae05637310",
     "semantic_hash": ""
   },
   "client/src/composables/formatRoomCode.ts": {
@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "client/src/main.ts": {
-    "mtime": 1797449279.0425284,
-    "seen": 1797450675.0538158,
-    "ast_hash": "a4094eb0ecaac3784cc09e7be5788e5c",
+    "mtime": 1797524880.3535225,
+    "seen": 1797525089.4646528,
+    "ast_hash": "fc1977e7c878c548eda656cae3ea5151",
     "semantic_hash": ""
   },
   "client/test/formatRoomCode.test.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797514715.8039625,
-    "seen": 1797514757.12053,
-    "ast_hash": "f7b02cd4b3635537ae435683e89f28c0",
+    "mtime": 1797525100.9229858,
+    "seen": 1797525173.4432094,
+    "ast_hash": "63ce299ec721de9d1e3cf7fe23ec81cd",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -255,6 +255,30 @@
     "mtime": 1797514658.888721,
     "seen": 1797514757.1204998,
     "ast_hash": "f0b515f067d7d4a1cb059d80a90a833e",
+    "semantic_hash": ""
+  },
+  "client/src/components/AvatarPicker.vue": {
+    "mtime": 1797525037.4967873,
+    "seen": 1797525089.4646428,
+    "ast_hash": "6237a0db69abd80f8e6fc73bdc738229",
+    "semantic_hash": ""
+  },
+  "client/src/components/JoinHome.vue": {
+    "mtime": 1797525037.4967873,
+    "seen": 1797525089.4646442,
+    "ast_hash": "779777e7b24fb6abec78feff623ae476",
+    "semantic_hash": ""
+  },
+  "client/src/lib/joinMessages.ts": {
+    "mtime": 1797524726.2119896,
+    "seen": 1797525089.4646518,
+    "ast_hash": "6cd2251f63bb0fc7163e4e5a3566a12e",
+    "semantic_hash": ""
+  },
+  "client/test/joinMessages.test.ts": {
+    "mtime": 1797525023.1505346,
+    "seen": 1797525089.4646559,
+    "ast_hash": "8d9c7c9d2ac51ea312adbcad76954697",
     "semantic_hash": ""
   },
   "package-lock.json": {
