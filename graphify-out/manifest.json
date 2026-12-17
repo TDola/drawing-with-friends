@@ -221,6 +221,18 @@
     "ast_hash": "87afcbfb7c6a7d425baebb40c5ab2ed2",
     "semantic_hash": ""
   },
+  "client/src/composables/joinConfig.ts": {
+    "mtime": 1797509437.4783356,
+    "seen": 1797509590.9331458,
+    "ast_hash": "6c91e2e2dc7957701e14d1ff2786106b",
+    "semantic_hash": ""
+  },
+  "client/test/joinConfig.test.ts": {
+    "mtime": 1797509512.8300214,
+    "seen": 1797509590.9331508,
+    "ast_hash": "bb3a14190cd086934581475fbdc87bf0",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
     "mtime": 1797449322.9803722,
     "seen": 1797450675.053834,
