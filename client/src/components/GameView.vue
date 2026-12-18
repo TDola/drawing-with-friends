@@ -90,7 +90,9 @@ const turnLabel = computed(() =>
 );
 
 // -------------------------------------------------------------- canvas I/O
-let canvasEl: HTMLCanvasElement | null = null;
+// Template refs MUST be `ref()` bindings: a plain `let` is never populated by
+// Vue (the ref stays null → no pointer handlers → no drawing).
+const canvasEl = ref<HTMLCanvasElement | null>(null);
 onMounted(() => {
   // The app session OWNS the socket → board attachment (T33 App.vue) and does
   // full cleanup on room leave. Here we only bind the canvas element (the
@@ -98,7 +100,7 @@ onMounted(() => {
   // late join / re-entry sees the whole drawing (R12). We deliberately do NOT
   // call `board.detach()` on unmount: that would drop the socket too and break
   // "play again" (C6) — `attachCanvas` is idempotent, so re-entry just rebinds.
-  props.board.attachCanvas(canvasEl);
+  props.board.attachCanvas(canvasEl.value);
   props.board.redraw();
 });
 
@@ -396,9 +398,9 @@ function onGuessKeydown(event: KeyboardEvent): void {
   animation: slot-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   color: var(--accent, #4f46e5);
 }
-.gameview__word__slot--blank {
-  border-bottom-color: transparent;
-}
+/* Hidden-letter slots keep the SAME underline as revealed ones (R22: the
+   guesser sees an underscore skeleton, e.g. `D _ G` — the blanks are the
+   underscores). Do NOT make the blank border transparent. */
 .gameview__clock {
   font-size: 2rem;
   font-weight: 700;

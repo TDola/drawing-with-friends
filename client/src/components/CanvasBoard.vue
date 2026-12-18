@@ -6,7 +6,7 @@
 //   - useCanvas owns the board state, pointer→socket batching, and the
 //     socket→render pipeline (boardOps / canvasRender).
 // This component only provides the <canvas> element and attaches it.
-import { onBeforeUnmount, onMounted, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { GameSocket } from '../composables/useSocket.ts';
 import type { UseCanvas } from '../composables/useCanvas.ts';
 
@@ -17,10 +17,12 @@ const props = defineProps<{
   board: UseCanvas;
 }>();
 
-let canvasEl: HTMLCanvasElement | null = null;
+// Template refs MUST be `ref()` bindings: a plain `let` is never populated by
+// Vue (the ref stays null → no pointer handlers → no drawing).
+const canvasEl = ref<HTMLCanvasElement | null>(null);
 
 onMounted(() => {
-  props.board.attachCanvas(canvasEl);
+  props.board.attachCanvas(canvasEl.value);
   if (props.socket !== null) {
     props.board.attachSocket(props.socket);
   }

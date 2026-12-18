@@ -140,6 +140,9 @@ const emit = defineEmits<{
   justify-content: center;
   width: 34px;
   height: 34px;
+  /* The global .btn padding (1rem sides) would consume the whole fixed 34px
+     width (border-box), squeezing the size dot to 0 — reset it here. */
+  padding: 0;
 }
 .toolbar__dot {
   display: inline-block;

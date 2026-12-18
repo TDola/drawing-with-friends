@@ -324,15 +324,15 @@
     "semantic_hash": ""
   },
   "client/src/components/CanvasBoard.vue": {
-    "mtime": 1797541173.7310562,
-    "seen": 1797541388.47559,
-    "ast_hash": "186e4b023d0aa5da93a460b33cef0371",
+    "mtime": 1797605930.4832928,
+    "seen": 1797606256.8230255,
+    "ast_hash": "7db5a917a5aff55e5a1b3ac1837ac70d",
     "semantic_hash": ""
   },
   "client/src/components/Toolbar.vue": {
-    "mtime": 1797541262.4765458,
-    "seen": 1797541388.4755945,
-    "ast_hash": "f86f3d5426afa1a0e0a2e62301e1117a",
+    "mtime": 1797606137.449535,
+    "seen": 1797606256.823041,
+    "ast_hash": "c4ae8afb59ed2f2a9faf512360cd0ba1",
     "semantic_hash": ""
   },
   "client/src/composables/useCanvas.ts": {
@@ -444,9 +444,9 @@
     "semantic_hash": ""
   },
   "client/src/components/GameView.vue": {
-    "mtime": 1797602773.1916442,
-    "seen": 1797602933.0696156,
-    "ast_hash": "6b73ccae77c96dc36ab536a725405794",
+    "mtime": 1797605930.4832928,
+    "seen": 1797606256.8230321,
+    "ast_hash": "1f0e8e204d1133060addfb83c1a8a8f4",
     "semantic_hash": ""
   },
   "client/src/components/StartGame.vue": {
