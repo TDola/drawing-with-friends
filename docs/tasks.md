@@ -66,8 +66,8 @@ Legend: `S` = server, `C` = client, `SH` = shared protocol, `DOC` = docs.
 
 ## Phase 4 — Hardening
 
-- [ ] **T36 — Docs.** README quick-start (host on LAN, create a room and share the generated room code, join from browser, standalone join with URL prompt, `0.0.0.0` bind note, internet-play = host exposes port — out of scope). `.env.example` complete. Refs R1, R2, R4.
-- [ ] **T37 — Final gate.** `npm run check` + `npm run coverage` (≥80% all tracked files), no `any`, no new runtime deps, all plan R/C items ticked off or explicitly deferred in the task notes. Update graphify if `graphify-out/` exists.
+- [x] **T36 — Docs.** README quick-start (host on LAN, create a room and share the generated room code, join from browser, standalone join with URL prompt, `0.0.0.0` bind note, internet-play = host exposes port — out of scope). `.env.example` complete. Refs R1, R2, R4.
+- [x] **T37 — Final gate.** `npm run check` + `npm run coverage` (≥80% all tracked files), no `any`, no new runtime deps, all plan R/C items ticked off or explicitly deferred in the task notes. Update graphify if `graphify-out/` exists. Done: `npm run check` green (568 tests), `npm run coverage` — every tracked file ≥80% on all four metrics (fixed gameHandlers.ts 61.5%→92.3% branches via a no-ack emit test), `vite build` green. No `any`/`@ts-ignore` in tracked .ts sources; runtime deps unchanged (express+socket.io / vue+socket.io-client). All plan R/C items implemented; explicitly out of scope/deferred: internet play (host port-forwarding — README notes it), `.vue` SFC unit tests (no SFC harness; logic lives in tested .ts), client-side avatar downscale tiers beyond T12. `graphify update .` run (1000 nodes / 2059 edges / 49 communities).
 
 ## Bug-fix pass (2026-12-18, user-directed — outside the task list)
 

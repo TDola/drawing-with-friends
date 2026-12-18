@@ -461,4 +461,26 @@ describe('game engine (T28)', () => {
     expect(forced).toEqual({ ok: true });
     expect(await go).toMatchObject({ turnNumber: 1, totalTurns: 6 });
   }, 15000);
+
+  it('game:start / guess:submit without an ack callback do not throw (gameHandlers fallbacks)', async () => {
+    // Emit WITHOUT an ack: the server-side `safeAck` no-op fallbacks run
+    // (gameHandlers.ts). A stray socket outside any room exercises the
+    // room-undefined path with no ack to deliver. The server must survive.
+    const stray = makeSocket();
+    await open(stray);
+    const loose = stray as unknown as { emit: (event: string, ...args: unknown[]) => void };
+    loose.emit('game:start', { words: 'a, b', rounds: 1, roundTime: 10 });
+    loose.emit('guess:submit', { word: 'abc' });
+    loose.emit('game:start');
+    loose.emit('guess:submit');
+    loose.emit('guess:submit', null);
+    loose.emit('guess:submit', ['array']);
+    await settle();
+    // Still alive: a fresh room works afterwards.
+    const { host, guest } = await freshRoom();
+    const ack = await startGame(host, { words: 'red, blue', rounds: 1, roundTime: 10 });
+    expect(ack).toEqual({ ok: true });
+    await settle();
+    expect(guest.connected).toBe(true);
+  }, 15000);
 });
