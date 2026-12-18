@@ -10,9 +10,11 @@
 //
 // Identity note: the reducer is identity-agnostic (it never needs "my" socket
 // id). The drawer's full word arrives in `turn:started.word` (R30); a
-// guesser's known word is grown by `word:revealed.prefix`. My own solved
-// state / points arrive via the private `guess:accepted` and are kept as
-// `lastCorrect` (the C5 "got it! +N" banner).
+// guesser's view lives in `state.mask` — the server sends it as an
+// underscore skeleton in `turn:started.mask` and keeps it up to date via
+// `word:revealed.mask` (revealed letters at RANDOM positions, R22/R30). My
+// own solved state / points arrive via the private `guess:accepted` and are
+// kept as `lastCorrect` (the C5 "got it! +N" banner).
 
 import { shallowRef, type Ref } from 'vue';
 import type {
@@ -25,11 +27,13 @@ import type {
 } from '../../../shared/src/protocol.ts';
 import type { GameSocket } from '../composables/useSocket.ts';
 
-/** The turn-end overlay payload (C6): word, who solved, points. */
+/** The turn-end overlay payload (C6): word, who solved, points, next drawer. */
 export interface LastTurn {
   word: string;
   solvers: string[];
   points: Record<string, number>;
+  /** The scheduled next drawer (socket id), null on the game's last turn. */
+  nextDrawer: string | null;
 }
 
 export type GameStatus = 'idle' | 'running' | 'ended';
@@ -43,8 +47,13 @@ export interface GameState {
   turnOrder: string[];
   /** Current drawer (socket id), null when none/ended. */
   drawer: string | null;
-  /** The word AS I KNOW IT: full word for the drawer, revealed prefix for guessers (R30). */
+  /** The word AS I KNOW IT: full word for the drawer, '' for guessers (R30). */
   word: string;
+  /**
+   * The guessers' skeleton: revealed letters at RANDOM positions with `_`
+   * holes for the hidden ones (R22/R30). '' for the drawer / idle.
+   */
+  mask: string;
   /** Letters revealed so far (R22). */
   revealed: number;
   /** Players who solved the current turn (socket ids). */
@@ -73,6 +82,7 @@ export function createInitialGameState(): GameState {
     turnOrder: [],
     drawer: null,
     word: '',
+    mask: '',
     revealed: 0,
     solved: [],
     feed: [],
@@ -150,7 +160,7 @@ function isTurnStarted(v: unknown): v is TurnStartedInfo {
 }
 
 function isWordRevealed(v: unknown): v is WordRevealedInfo {
-  return isRecord(v) && typeof v['count'] === 'number' && typeof v['prefix'] === 'string';
+  return isRecord(v) && typeof v['count'] === 'number' && typeof v['mask'] === 'string';
 }
 
 function isTurnEnded(v: unknown): v is TurnEndedInfo {
@@ -183,8 +193,10 @@ export function reduceGame(state: GameState, event: string, payload: unknown): G
         totalTurns: asInt(payload.totalTurns),
         turnOrder: asStringArray(payload.turnOrder),
         drawer: asString(payload.drawer) || null,
-        // R30: my word view (full for the drawer, '' for a guesser — grown by word:revealed).
+        // R30: my word view (full for the drawer, '' for a guesser) and the
+        // guesser skeleton (all underscores — the word length is known up front).
         word: asString(payload.word),
+        mask: asString(payload.mask),
         revealed: 0,
         solved: [],
         feed: [],
@@ -199,11 +211,10 @@ export function reduceGame(state: GameState, event: string, payload: unknown): G
     case 'word:revealed': {
       if (!isWordRevealed(payload)) return state;
       const count = asInt(payload.count);
-      const prefix = asString(payload.prefix);
-      // A guesser's known word grows to the new prefix; a drawer keeps the
-      // full word (the prefix is never longer than it).
-      const word = prefix.length > state.word.length ? prefix : state.word;
-      return { ...state, revealed: count, word };
+      // The server sends the full guesser mask (revealed letters at RANDOM
+      // positions, `_` holes) — replace, never merge (the drawer's `word`
+      // is a separate field and is never touched here).
+      return { ...state, revealed: count, mask: asString(payload.mask) };
     }
 
     case 'turn:timeleft': {
@@ -231,6 +242,10 @@ export function reduceGame(state: GameState, event: string, payload: unknown): G
 
     case 'turn:ended': {
       if (!isTurnEnded(payload)) return state;
+      const nextDrawer =
+        typeof payload['nextDrawer'] === 'string' && payload['nextDrawer'] !== ''
+          ? (payload['nextDrawer'] as string)
+          : null;
       return {
         ...state,
         // The word is public once the turn ends (C6 overlay shows it).
@@ -241,6 +256,7 @@ export function reduceGame(state: GameState, event: string, payload: unknown): G
           word: asString(payload.word),
           solvers: asStringArray(payload.solvers),
           points: asPointsMap(payload.points),
+          nextDrawer,
         },
       };
     }
@@ -283,6 +299,7 @@ export function stateFromGameView(view: GameView | null | undefined): GameState 
     turnOrder: asStringArray(view['turnOrder']),
     drawer: typeof view['drawer'] === 'string' && view['drawer'] !== '' ? view['drawer'] : null,
     word: asString(view['word']),
+    mask: asString(view['mask']),
     revealed: asInt(view['revealed']),
     solved: asStringArray(view['solved']),
     feed: asFeed(view['feed']),

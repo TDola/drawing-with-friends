@@ -1,6 +1,6 @@
 // T31 — tests for client/src/lib/turnDisplay.ts (C4/C5, R22, R31).
 import { describe, expect, it } from '@jest/globals';
-import { formatClock, isUrgent, maskWord } from '../src/lib/turnDisplay.ts';
+import { formatClock, isUrgent, maskWord, slotsFromMask } from '../src/lib/turnDisplay.ts';
 
 describe('maskWord (C5 revealed prefix + blank boxes)', () => {
   it('masks at 0: all blank boxes', () => {
@@ -80,5 +80,28 @@ describe('isUrgent (R31 last-5 red-border rule)', () => {
     expect(isUrgent(NaN)).toBe(false);
     expect(isUrgent('5')).toBe(false);
     expect(isUrgent(null)).toBe(false);
+  });
+});
+
+describe('slotsFromMask (C5 server-sent underscore mask, R22/R30)', () => {
+  it('maps `_` holes to blank slots and keeps revealed letters', () => {
+    expect(slotsFromMask('_b_a__')).toEqual(['', 'b', '', 'a', '', '']);
+  });
+
+  it('handles the all-blank skeleton and the fully revealed word', () => {
+    expect(slotsFromMask('___')).toEqual(['', '', '']);
+    expect(slotsFromMask('cat')).toEqual(['c', 'a', 't']);
+    expect(slotsFromMask('')).toEqual([]);
+  });
+
+  it('counts code points (emoji word), not UTF-16 units', () => {
+    expect(slotsFromMask('__')).toEqual(['', '']);
+    expect(slotsFromMask('🐱_')).toEqual(['🐱', '']);
+  });
+
+  it('is defensive: non-strings → []', () => {
+    expect(slotsFromMask(undefined)).toEqual([]);
+    expect(slotsFromMask(42)).toEqual([]);
+    expect(slotsFromMask(null)).toEqual([]);
   });
 });

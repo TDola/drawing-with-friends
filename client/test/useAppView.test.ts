@@ -16,7 +16,7 @@ const VIEWS: readonly AppView[] = ['home', 'lobby', 'start', 'game'];
 // Expected full matrix: row = from, col = to.
 const EXPECTED: Record<AppView, Record<AppView, boolean>> = {
   home: { home: true, lobby: true, start: false, game: false },
-  lobby: { home: false, lobby: true, start: true, game: false },
+  lobby: { home: false, lobby: true, start: true, game: true },
   start: { home: false, lobby: true, start: true, game: true },
   game: { home: false, lobby: true, start: true, game: true },
 };
@@ -38,6 +38,9 @@ describe('transition (pure)', () => {
   it('returns the target view on legal moves', () => {
     expect(transition('home', 'lobby')).toBe('lobby');
     expect(transition('lobby', 'start')).toBe('start');
+    // A game starting while a non-host sits in the lobby flips them straight
+    // into the game view (R27 turn:started).
+    expect(transition('lobby', 'game')).toBe('game');
     expect(transition('start', 'game')).toBe('game');
     expect(transition('start', 'lobby')).toBe('lobby');
     expect(transition('game', 'start')).toBe('start');
@@ -51,7 +54,6 @@ describe('transition (pure)', () => {
   it('returns null on illegal moves', () => {
     expect(transition('home', 'game')).toBeNull();
     expect(transition('home', 'start')).toBeNull();
-    expect(transition('lobby', 'game')).toBeNull();
     expect(transition('lobby', 'home')).toBeNull();
     expect(transition('start', 'home')).toBeNull();
     expect(transition('game', 'home')).toBeNull();
@@ -91,8 +93,12 @@ describe('useAppView', () => {
     expect(app.view.value).toBe('home');
 
     app.go('lobby');
-    expect(app.go('game')).toBe(false);
-    expect(app.view.value).toBe('lobby');
+    // lobby → game is legal (a game starting flips lobby viewers in, R27);
+    // lobby → home is not.
+    expect(app.go('game')).toBe(true);
+    expect(app.view.value).toBe('game');
+    expect(app.go('home')).toBe(false);
+    expect(app.view.value).toBe('game');
   });
 
   it('can() mirrors legality without mutating', () => {

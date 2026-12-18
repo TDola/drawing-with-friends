@@ -1,8 +1,12 @@
 // T25 — Reveal cadence (R22) and countdown tick math (R31). PURE: no I/O, no clock.
 //
 // R22: guessers see the word one letter at a time, cadence = totalMs / word.length,
-// server-ticked (`word:revealed(count)`). Reveal STARTS at 0 letters (documented:
-// `lettersVisibleAt(0, ...) === 0`) and ENDS at the full word when the clock is up.
+// server-ticked (`word:revealed(count)`). WHICH letters appear is RANDOM: the
+// turn machine draws a reveal order (permutation) per turn (`revealOrder`), so
+// letters pop in at random positions over time — guessers only ever see the
+// underscore skeleton (`_` per hidden letter) plus the letters revealed so far.
+// Reveal STARTS at 0 letters (documented: `lettersVisibleAt(0, ...) === 0`)
+// and ENDS at the full word when the clock is up.
 // R31: the server ticks `turn:timeleft(remainingSec)` every second; the tick
 // values are the seconds count-down from the first full second to 1.
 
@@ -62,4 +66,44 @@ export function timeleftTicks(totalMs: unknown): number[] {
   const out: number[] = [];
   for (let s = secs; s >= 1; s -= 1) out.push(s);
   return out;
+}
+
+/** mulberry32 — the same tiny seeded PRNG the word dealer uses (T26). */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * R22/R30: the order in which a word's letters are revealed — a random
+ * permutation of the letter positions [0..len-1]. Deterministic for a given
+ * (len, seed); a different seed (or word length) shuffles differently, so the
+ * revealed letters appear at RANDOM positions as the turn progresses.
+ *
+ * Defensive: len <= 0 / non-finite → [] (no reveal ticks).
+ */
+export function revealOrder(len: unknown, seed: unknown): number[] {
+  const l = toInt(len);
+  if (l <= 0) return [];
+  const s = typeof seed === 'number' && Number.isFinite(seed) ? Math.floor(seed) : 0;
+  const rand = mulberry32(s);
+  const order: number[] = [];
+  for (let i = 0; i < l; i += 1) order.push(i);
+  // Fisher–Yates with the seeded PRNG.
+  for (let i = order.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1));
+    const a = order[i];
+    const b = order[j];
+    if (a !== undefined && b !== undefined) {
+      order[i] = b;
+      order[j] = a;
+    }
+  }
+  return order;
 }

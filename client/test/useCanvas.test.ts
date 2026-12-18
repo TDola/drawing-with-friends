@@ -327,6 +327,44 @@ describe('pointer → socket batching (R9, R10)', () => {
     expect((begin?.payload as { tool: string }).tool).toBe('eraser');
   });
 
+  it('normalizes against the DISPLAYED size, not the buffer size (CSS scaling)', async () => {
+    const socket = new FakeSocket();
+    // Buffer is 200×100 but the element is displayed at 100×50 CSS px:
+    // pointer coords must divide by the displayed rect, otherwise every
+    // stroke lands compressed toward the top-left.
+    const listeners = new Map<string, Array<(event: PointerEventLike) => void>>();
+    const canvas = {
+      width: 200,
+      height: 100,
+      listeners,
+      getBoundingClientRect(): { left: number; top: number; width: number; height: number } {
+        return { left: 10, top: 20, width: 100, height: 50 };
+      },
+      addEventListener(type: string, fn: (event: PointerEventLike) => void): void {
+        const list = listeners.get(type) ?? [];
+        list.push(fn);
+        listeners.set(type, list);
+      },
+      removeEventListener(type: string, fn: (event: PointerEventLike) => void): void {
+        listeners.set(type, (listeners.get(type) ?? []).filter((f) => f !== fn));
+      },
+      getContext(): null {
+        return null;
+      },
+    } as unknown as TestCanvas;
+    const board = useCanvas();
+    board.attachSocket(socket as unknown as GameSocket);
+    board.attachCanvas(canvas);
+    board.setTool('pen');
+
+    // (60, 45) client = (50, 25) inside the displayed box = its centre.
+    dispatch(canvas, 'pointerdown', 60, 45);
+    await Promise.resolve();
+    const begin = socket.emissions.find((e) => e.event === 'stroke:begin');
+    expect((begin?.payload as { points: unknown[] }).points).toEqual([[0.5, 0.5]]);
+    board.detach();
+  });
+
   it('does not draw moves before a stroke has started', () => {
     const { socket, canvas, board } = setup();
     board.setTool('pen');

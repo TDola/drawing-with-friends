@@ -25,6 +25,8 @@ export type AppView = 'home' | 'lobby' | 'start' | 'game';
  *
  * - `home → lobby`  join/create succeeded (C1)
  * - `lobby → start` host opens the start form (C3)
+ * - `lobby → game`  a game started without this client opening the form
+ *                   (non-host in the lobby when the host begins: R27)
  * - `start → game`  host confirmed the game config (C3 → C4/C5)
  * - `start → lobby` host cancelled back to the lobby (C3)
  * - `game → start`  play again after game over (C6 → C3, prefilled)
@@ -32,7 +34,7 @@ export type AppView = 'home' | 'lobby' | 'start' | 'game';
  */
 export const VIEW_TRANSITIONS: Record<AppView, readonly AppView[]> = {
   home: ['lobby'],
-  lobby: ['start'],
+  lobby: ['start', 'game'],
   start: ['lobby', 'game'],
   game: ['start', 'lobby'],
 };

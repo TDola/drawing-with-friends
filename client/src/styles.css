@@ -42,6 +42,12 @@ body {
   padding: 1.5rem 1.25rem 3rem;
 }
 
+/* The game screen hosts the drawing board + player sidebar; the narrow
+   lobby column would squeeze the canvas, so widen the container there. */
+.app--wide {
+  max-width: 1100px;
+}
+
 .muted {
   color: var(--muted);
 }
@@ -115,4 +121,105 @@ body {
 .notice--error {
   color: var(--error);
   font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------
+   Motion (bug-fix pass: animations/transitions). Keyframes are GLOBAL (CSS
+   keyframes are not scoped by Vue SFC scoping), so components can reference
+   these names from their scoped styles. Everything degrades gracefully with
+   prefers-reduced-motion.
+   --------------------------------------------------------------------------- */
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slot-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes clock-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes banner-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes feed-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes overlay-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes card-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes next-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(79, 70, 229, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

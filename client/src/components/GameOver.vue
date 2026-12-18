@@ -49,6 +49,11 @@ const rows = computed<BoardRow[]>(() =>
 );
 
 const winner = computed<BoardRow | null>(() => rows.value[0] ?? null);
+
+/** Stagger the scoreboard rows in (capped for long lists). */
+function rowStyle(index: number): Record<string, string> {
+  return { 'animation-delay': `${Math.min(index, 8) * 60}ms` };
+}
 </script>
 
 <template>
@@ -82,10 +87,11 @@ const winner = computed<BoardRow | null>(() => rows.value[0] ?? null);
         aria-label="Final scoreboard"
       >
         <li
-          v-for="row in rows"
+          v-for="(row, i) in rows"
           :key="row.key"
           class="gameover__row"
           :class="{ 'gameover__row--self': row.isSelf }"
+          :style="rowStyle(i)"
         >
           <span class="gameover__place">
             {{ row.place }}
@@ -136,6 +142,7 @@ const winner = computed<BoardRow | null>(() => rows.value[0] ?? null);
   padding: 1rem;
   background: rgba(0, 0, 0, 0.55);
   z-index: 50;
+  animation: overlay-fade 0.25s ease both;
 }
 .gameover__card {
   display: flex;
@@ -151,6 +158,7 @@ const winner = computed<BoardRow | null>(() => rows.value[0] ?? null);
   background: var(--panel-solid, #fff);
   color: #1b1e24;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  animation: card-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .gameover__kicker {
   margin: 0;
@@ -183,6 +191,7 @@ const winner = computed<BoardRow | null>(() => rows.value[0] ?? null);
   padding: 0.5rem 0.7rem;
   border-radius: 10px;
   background: rgba(127, 127, 127, 0.1);
+  animation: feed-in 0.3s ease both;
 }
 .gameover__row--self {
   outline: 2px solid var(--accent, #4f7cff);

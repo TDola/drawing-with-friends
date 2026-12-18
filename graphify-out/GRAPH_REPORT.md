@@ -1,17 +1,17 @@
-# Graph Report - drawing-with-friends  (2026-12-17)
+# Graph Report - drawing-with-friends  (2026-12-18)
 
 ## Corpus Check
-- 72 files · ~45,290 words
+- 102 files · ~75,181 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 4 file(s) not represented in the graph (top: (none) 2, .example 1, .css 1)
 
 ## Summary
-- 668 nodes · 1269 edges · 26 communities (22 shown, 4 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 100 edges (avg confidence: 0.9)
+- 990 nodes · 2050 edges · 45 communities (40 shown, 5 thin omitted)
+- Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 178 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `71687c14`
+- Built from commit: `a20e43a1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,83 +21,102 @@
 - server/package.json
 - compilerOptions
 - roomStore.ts
-- protocol.ts
-- scripts
+- JoinHome.vue
+- TurnMachine
 - compilerOptions
 - AGENTS.md — Drawing With Friends (root)
 - server/tsconfig.json
 - AGENTS.md — client/
-- App.vue
+- useAppView.test.ts
 - docs/AGENTS.md
 - FakeSocket
 - App.vue
-- FakeSocket
-- PLAN — drawing-with-friends (normative spec)
+- gameStore.ts
+- Phase 3 — Game
 - joinConfig.ts
 - avatarImage.ts
-- useCanvas.ts
+- canvasRender.ts
 - boardHandlers.ts
 - useCanvas.test.ts
 - useCanvas
 - boardOps.ts
-- floodFill.ts
+- boardHandlers.test.ts
+- useReconnect.test.ts
+- GameView.vue
+- roomHandlers.ts
+- App.vue
+- engine.ts
+- engine.test.ts
+- useCanvas.ts
+- GameEngine
+- roomHandlers.test.ts
+- GameOver.vue
+- avatar.ts
+- ClientToServerEvents
+- UseCanvas
+- vue
+- canvasMath.ts
+- scripts
+- useSocket.ts
+- words.ts
+- RoomStore
 
 ## God Nodes (most connected - your core abstractions)
-1. `useCanvas()` - 26 edges
-2. `@jest/globals` - 24 edges
-3. `UseCanvas` - 22 edges
-4. `Phase 1 — Identity & rooms` - 22 edges
-5. `BoardStore` - 20 edges
-6. `registerRoomHandlers()` - 19 edges
-7. `Phase 2 — Shared drawing` - 19 edges
-8. `registerBoardHandlers()` - 18 edges
-9. `RoomStore` - 18 edges
-10. `compilerOptions` - 15 edges
+1. `Phase 3 — Game` - 55 edges
+2. `@jest/globals` - 36 edges
+3. `TurnMachine` - 30 edges
+4. `useCanvas()` - 28 edges
+5. `UseCanvas` - 24 edges
+6. `RoomStore` - 22 edges
+7. `Phase 1 — Identity & rooms` - 22 edges
+8. `BoardStore` - 21 edges
+9. `registerRoomHandlers()` - 21 edges
+10. `RoomState` - 20 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Phase 3 — Game` --references--> `sendGameStart()`  [INFERRED]
+  docs/tasks.md → client/src/App.vue
+- `Phase 3 — Game` --references--> `clearBoard()`  [INFERRED]
+  docs/tasks.md → client/src/App.vue
 - `Phase 1 — Identity & rooms` --references--> `AvatarSetPayload`  [INFERRED]
   docs/tasks.md → shared/src/protocol.ts
-- `Phase 2 — Shared drawing` --references--> `isRoomState()`  [INFERRED]
-  docs/tasks.md → client/src/composables/useRoomState.ts
-- `Phase 2 — Shared drawing` --references--> `denormalize()`  [INFERRED]
-  docs/tasks.md → client/src/lib/canvasMath.ts
-- `Phase 2 — Shared drawing` --references--> `boardDistance()`  [INFERRED]
-  docs/tasks.md → client/src/lib/canvasMath.ts
-- `Phase 2 — Shared drawing` --references--> `thinPoints()`  [INFERRED]
-  docs/tasks.md → client/src/lib/canvasMath.ts
+- `Phase 3 — Game` --references--> `GuessSubmitPayload`  [INFERRED]
+  docs/tasks.md → shared/src/protocol.ts
+- `Phase 3 — Game` --references--> `teardownSession()`  [INFERRED]
+  docs/tasks.md → client/src/App.vue
 
 ## Import Cycles
 - None detected.
 
-## Communities (26 total, 4 thin omitted)
+## Communities (45 total, 5 thin omitted)
 
 ### Community 0 - "package.json"
-Cohesion: 0.08
-Nodes (34): description, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, eslint-plugin-vue@^10.13.0, globals@^17.15.0, jest@^30.5.2, @jest/globals@^30.5.2 (+26 more)
+Cohesion: 0.05
+Nodes (48): description, devDependencies, eslint@^10.17.0, @eslint/js@^10.0.1, eslint-plugin-vue@^10.13.0, globals@^17.15.0, jest@^30.5.2, @jest/globals@^30.5.2 (+40 more)
 
 ### Community 1 - "client/package.json"
-Cohesion: 0.11
-Nodes (21): dependencies, socket.io-client@^4.8.4, vue@^3.5.47, devDependencies, jest-environment-jsdom@^30.5.2, vite@^8.4.4, @vitejs/plugin-vue@^6.1.1, vue-tsc@^3.4.2 (+13 more)
+Cohesion: 0.18
+Nodes (13): devDependencies, jest-environment-jsdom@^30.5.2, vite@^8.4.4, @vitejs/plugin-vue@^6.1.1, vue-tsc@^3.4.2, name, private, type (+5 more)
 
 ### Community 2 - "server/package.json"
 Cohesion: 0.14
-Nodes (16): express, socket.io, @types/express, dependencies, express@^5.3.0, socket.io@^4.8.4, devDependencies, @types/express@^5.0.6 (+8 more)
+Nodes (15): express, @types/express, dependencies, express@^5.3.0, socket.io@^4.8.4, devDependencies, @types/express@^5.0.6, name (+7 more)
 
 ### Community 3 - "compilerOptions"
 Cohesion: 0.12
 Nodes (15): compilerOptions, allowImportingTsExtensions, esModuleInterop, exactOptionalPropertyTypes, isolatedModules, module, moduleResolution, noEmit (+7 more)
 
 ### Community 4 - "roomStore.ts"
-Cohesion: 0.07
-Nodes (36): @jest/globals, Io, isRecord(), mapJoinFailure(), registerRoomHandlers(), rejectJoin(), RoomSocket, toPlayer() (+28 more)
+Cohesion: 0.08
+Nodes (29): clamp255(), FillResult, floodFill(), isValidColor(), isValidSeed(), isValidSize(), NOOP, Tolerance (+21 more)
 
-### Community 5 - "protocol.ts"
-Cohesion: 0.05
-Nodes (28): AGENTS.md — server/, Conventions, Native TypeScript rules (Node strips types; it does not transform code), Starting/stopping the server, Structure, Tests, App, AppOptions (+20 more)
+### Community 5 - "JoinHome.vue"
+Cohesion: 0.12
+Nodes (20): avatar, code, emit, error, fail(), Form, form, hostUrl (+12 more)
 
-### Community 6 - "scripts"
-Cohesion: 0.15
-Nodes (13): scripts, build, check, coverage, dev, dev:client, dev:server, lint (+5 more)
+### Community 6 - "TurnMachine"
+Cohesion: 0.06
+Nodes (40): GameState, Phase 3 — Game, createWordDealer(), mulberry32(), shuffled(), WordDealer, lettersVisibleAt(), mulberry32() (+32 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.20
@@ -115,69 +134,141 @@ Nodes (7): compilerOptions, erasableSyntaxOnly, rewriteRelativeImportExtensions,
 Cohesion: 0.33
 Nodes (5): AGENTS.md — client/, Commands, Rules, Structure, Testing
 
-### Community 11 - "App.vue"
-Cohesion: 0.13
-Nodes (14): mySocketId, room, socket, { view, go, reset }, AppView, canTransition(), transition(), UseAppView (+6 more)
+### Community 11 - "useAppView.test.ts"
+Cohesion: 0.38
+Nodes (8): AppView, canTransition(), transition(), UseAppView, useAppView(), VIEW_TRANSITIONS, EXPECTED, VIEWS
 
 ### Community 15 - "App.vue"
-Cohesion: 0.07
-Nodes (37): code, copied, copyCode(), copying, emit, isHost, props, rows (+29 more)
+Cohesion: 0.06
+Nodes (41): code, copied, copyCode(), copying, emit, isHost, props, rows (+33 more)
 
-### Community 17 - "PLAN — drawing-with-friends (normative spec)"
-Cohesion: 0.12
-Nodes (14): 1. Invariants (apply to every feature), 2. Topology & identity, 3. Board (shared drawing), 4. Game, 5. Client screens, 6. Non-goals (do not build unless asked), 7. Definition of done (per task, see `docs/tasks.md`), PLAN — drawing-with-friends (normative spec) (+6 more)
+### Community 16 - "gameStore.ts"
+Cohesion: 0.09
+Nodes (28): nextPlayer, props, SolverLine, solvers, word, asFeed(), asInt(), asPointsMap() (+20 more)
+
+### Community 17 - "Phase 3 — Game"
+Cohesion: 0.09
+Nodes (39): canSubmit, emit, feedback, isHost, onStart(), playerCount, props, rounds (+31 more)
 
 ### Community 18 - "joinConfig.ts"
-Cohesion: 0.07
-Nodes (45): avatar, code, emit, error, fail(), Form, form, hostUrl (+37 more)
+Cohesion: 0.19
+Nodes (15): browserStorage(), isValidHostUrl(), JOIN_PREFS_KEYS, JoinPrefs, JoinPrefsPatch, loadJoinPrefs(), LocationLike, NAME_MAX_LEN (+7 more)
 
 ### Community 19 - "avatarImage.ts"
 Cohesion: 0.08
 Nodes (28): acceptFile(), busy, clear(), emit, fileInput, onFileChange(), onPaste(), props (+20 more)
 
-### Community 20 - "useCanvas.ts"
-Cohesion: 0.08
-Nodes (28): props, emit, BOARD_EVENTS, BRUSH_SIZES, PointerLikeEvent, TimerId, Tool, UseCanvas (+20 more)
+### Community 20 - "canvasRender.ts"
+Cohesion: 0.16
+Nodes (11): PixelPoint, floodRender(), hexToRgb(), ImageCanvas, paintStroke(), renderBoard(), StrokeableContext, widthToPx() (+3 more)
 
 ### Community 21 - "boardHandlers.ts"
-Cohesion: 0.09
-Nodes (29): BoardState, Phase 2 — Shared drawing, AppendPointsResult, AppendStrokeResult, BoardStore, ClearResult, EndStrokeResult, FillResult (+21 more)
+Cohesion: 0.06
+Nodes (42): BoardState, Bug-fix pass (2026-12-18, user-directed — outside the task list), Phase 2 — Shared drawing, Phase 4 — Hardening, Rules for EVERY task, Setup, Tasks — drawing-with-friends, AppOptions (+34 more)
 
 ### Community 22 - "useCanvas.test.ts"
 Cohesion: 0.06
-Nodes (11): CanvasLike, UseCanvasDeps, FakeSocket, makeCanvas(), makeCtx(), makeScheduler(), PointerEventLike, Scheduler (+3 more)
+Nodes (10): CanvasLike, FakeSocket, makeCanvas(), makeCtx(), makeScheduler(), PointerEventLike, Scheduler, setup() (+2 more)
 
 ### Community 23 - "useCanvas"
 Cohesion: 0.19
 Nodes (20): useCanvas(), adopt(), attachCanvas(), attachSocket(), canvasSize(), clientToNormalized(), detach(), detachSocket() (+12 more)
 
 ### Community 24 - "boardOps.ts"
-Cohesion: 0.17
-Nodes (19): adoptSnapshot(), applyBoardEvent(), BoardUpdate, createBoardState(), isCoord(), isHexColor(), isPoint(), isPrimitive() (+11 more)
+Cohesion: 0.33
+Nodes (12): adoptSnapshot(), applyBoardEvent(), BoardUpdate, createBoardState(), isCoord(), isHexColor(), isPoint(), isPrimitive() (+4 more)
 
-### Community 25 - "floodFill.ts"
-Cohesion: 0.19
-Nodes (11): clamp255(), FillResult, floodFill(), isValidColor(), isValidSeed(), isValidSize(), NOOP, Tolerance (+3 more)
+### Community 25 - "boardHandlers.test.ts"
+Cohesion: 0.07
+Nodes (23): 0001 — Flood fill is stored as primitives (seed + color), not pixels, Anti-alias caveat (accepted), Consequences, Decision, Why, 1. Invariants (apply to every feature), 2. Topology & identity, 3. Board (shared drawing) (+15 more)
+
+### Community 26 - "useReconnect.test.ts"
+Cohesion: 0.10
+Nodes (22): classifyRejoin(), createReconnectState(), ReconnectEvent, ReconnectPhase, ReconnectState, reduceReconnect(), StoredJoin, storedJoinIsUsable() (+14 more)
+
+### Community 27 - "GameView.vue"
+Cohesion: 0.10
+Nodes (32): box, ClearFn, clock, emit, feed, GuessFn, guessInput, guessText (+24 more)
+
+### Community 28 - "roomHandlers.ts"
+Cohesion: 0.22
+Nodes (10): GameEngines, broadcastRoomState(), Io, isRecord(), mapJoinFailure(), registerRoomHandlers(), rejectJoin(), RoomSocket (+2 more)
+
+### Community 29 - "App.vue"
+Cohesion: 0.11
+Nodes (15): armReconnect(), board, clearBoard(), game, handleJoined(), lastSettings, leaveRoom(), myIsHost (+7 more)
+
+### Community 30 - "engine.ts"
+Cohesion: 0.31
+Nodes (7): socket.io, Io, isInt(), GameSocket, Io, GameStartResult, GuessSubmitResult
+
+### Community 31 - "engine.test.ts"
+Cohesion: 0.14
+Nodes (10): clock, freshRoom(), join(), ListenerSocket, makeSocket(), RawAckSocket, seesEvent(), settle() (+2 more)
+
+### Community 32 - "useCanvas.ts"
+Cohesion: 0.17
+Nodes (12): emit, BOARD_EVENTS, BRUSH_SIZES, displayedSize(), PointerLikeEvent, TimerId, Tool, setColorValue() (+4 more)
+
+### Community 34 - "roomHandlers.test.ts"
+Cohesion: 0.11
+Nodes (10): Conventions, App, RawEmitSocket, sockets, TypedSocket, AGENTS.md — shared/, ClientToServerEvents, RoomJoinPayload (+2 more)
+
+### Community 35 - "GameOver.vue"
+Cohesion: 0.24
+Nodes (9): BoardRow, emit, props, rows, winner, isRecord(), placeLabel(), rankScoreboard() (+1 more)
+
+### Community 36 - "avatar.ts"
+Cohesion: 0.23
+Nodes (8): ALLOWED_MIMES, AvatarValidationReason, AvatarValidationResult, DataUrlParts, initialsFromName(), MAX_AVATAR_BYTES, parseDataUrl(), validateAvatar()
+
+### Community 37 - "ClientToServerEvents"
+Cohesion: 0.33
+Nodes (5): AGENTS.md — server/, Native TypeScript rules (Node strips types; it does not transform code), Starting/stopping the server, Structure, Tests
+
+### Community 39 - "vue"
+Cohesion: 0.22
+Nodes (6): dependencies, socket.io-client@^4.8.4, vue@^3.5.47, *.vue, socket.io-client, vue
+
+### Community 40 - "canvasMath.ts"
+Cohesion: 0.62
+Nodes (5): boardDistance(), clamp01(), denormalize(), normalize(), thinPoints()
+
+### Community 41 - "scripts"
+Cohesion: 0.40
+Nodes (5): scripts, build, dev, preview, typecheck
+
+### Community 42 - "useSocket.ts"
+Cohesion: 0.21
+Nodes (9): ClientMode, detectMode(), resolveSocketTarget(), SOCKET_OPTIONS, SocketStatus, SocketTarget, UseSocket, useSocket() (+1 more)
+
+### Community 43 - "words.ts"
+Cohesion: 0.22
+Nodes (11): charLen(), checkWordSufficiency(), MAX_WORD_LEN, MAX_WORDS, MIN_WORD_LEN, parseWordList(), Sufficiency, toFloor() (+3 more)
+
+### Community 44 - "RoomStore"
+Cohesion: 0.29
+Nodes (3): registerGameHandlers(), RoomStore, freshRoom()
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `../tsconfig.base.json`, `../tsconfig.base.json`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 292 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **4 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 396 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `@jest/globals` connect `roomStore.ts` to `package.json`, `protocol.ts`, `App.vue`, `App.vue`, `joinConfig.ts`, `avatarImage.ts`, `useCanvas.ts`, `boardHandlers.ts`, `useCanvas.test.ts`, `boardOps.ts`, `floodFill.ts`?**
-  _High betweenness centrality (0.268) - this node is a cross-community bridge._
-- **Are the 8 inferred relationships involving `useCanvas()` (e.g. with `adopt()` and `attachCanvas()`) actually correct?**
-  _`useCanvas()` has 8 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `@jest/globals` connect `roomStore.ts` to `package.json`, `JoinHome.vue`, `TurnMachine`, `useAppView.test.ts`, `App.vue`, `gameStore.ts`, `Phase 3 — Game`, `joinConfig.ts`, `avatarImage.ts`, `canvasRender.ts`, `boardHandlers.ts`, `useCanvas.test.ts`, `boardOps.ts`, `boardHandlers.test.ts`, `useReconnect.test.ts`, `GameView.vue`, `engine.test.ts`, `useCanvas.ts`, `roomHandlers.test.ts`, `GameOver.vue`, `avatar.ts`, `canvasMath.ts`, `useSocket.ts`, `words.ts`?**
+  _High betweenness centrality (0.224) - this node is a cross-community bridge._
+- **Are the 54 inferred relationships involving `Phase 3 — Game` (e.g. with `clearBoard()` and `sendGameStart()`) actually correct?**
+  _`Phase 3 — Game` has 54 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `../tsconfig.base.json`, `../tsconfig.base.json` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.07936507936507936 - nodes in this community are weakly interconnected._
-- **Why does `vue` connect `App.vue` to `client/package.json`, `App.vue`, `joinConfig.ts`, `avatarImage.ts`, `useCanvas.ts`?**
-  _High betweenness centrality (0.060) - this node is a cross-community bridge._
-- **Are the 21 inferred relationships involving `Phase 1 — Identity & rooms` (e.g. with `formatRoomCode()` and `isValidHostUrl()`) actually correct?**
-  _`Phase 1 — Identity & rooms` has 21 INFERRED edges - model-reasoned connections that need verification._
-- **Should `client/package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.1067193675889328 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.052244897959183675 - nodes in this community are weakly interconnected._
+- **Why does `Phase 3 — Game` connect `TurnMachine` to `GameEngine`, `GameOver.vue`, `roomStore.ts`, `words.ts`, `App.vue`, `gameStore.ts`, `Phase 3 — Game`, `boardHandlers.ts`, `useCanvas`, `useReconnect.test.ts`, `GameView.vue`, `roomHandlers.ts`, `App.vue`, `engine.ts`?**
+  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+- **Are the 9 inferred relationships involving `useCanvas()` (e.g. with `adopt()` and `attachCanvas()`) actually correct?**
+  _`useCanvas()` has 9 INFERRED edges - model-reasoned connections that need verification._
+- **Should `server/package.json` be split into smaller, more focused modules?**
+  _Cohesion score 0.14166666666666666 - nodes in this community are weakly interconnected._

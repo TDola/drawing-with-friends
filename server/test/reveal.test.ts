@@ -5,6 +5,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   lettersVisibleAt,
   revealIntervalMs,
+  revealOrder,
   timeleftTicks,
 } from '../src/game/reveal.ts';
 
@@ -90,5 +91,32 @@ describe('timeleftTicks (R31 cadence math)', () => {
 
   it('matches the R31 rule: last 5 seconds are the urgent window', () => {
     expect(timeleftTicks(60_000).slice(-5)).toEqual([5, 4, 3, 2, 1]);
+  });
+});
+
+describe('revealOrder (R22/R30: random letter positions)', () => {
+  it('is a permutation of [0..len-1]', () => {
+    const order = revealOrder(6, 42);
+    expect(order).toHaveLength(6);
+    expect([...order].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5]);
+  });
+
+  it('is deterministic for a given (len, seed)', () => {
+    expect(revealOrder(8, 7)).toEqual(revealOrder(8, 7));
+    expect(revealOrder(8, 8)).not.toEqual(revealOrder(8, 7)); // different seed shuffles
+  });
+
+  it('actually shuffles: not every seed yields the identity order', () => {
+    const orders = new Set([1, 2, 3, 4, 5, 6].map((s) => revealOrder(5, s).join(',')));
+    expect(orders.size).toBeGreaterThan(1);
+  });
+
+  it('is defensive: len <= 0 / non-finite → [], non-finite seed still shuffles', () => {
+    expect(revealOrder(0, 1)).toEqual([]);
+    expect(revealOrder(-3, 1)).toEqual([]);
+    expect(revealOrder(NaN, 1)).toEqual([]);
+    const order = revealOrder(4, NaN);
+    expect(order).toHaveLength(4);
+    expect([...order].sort((a, b) => a - b)).toEqual([0, 1, 2, 3]);
   });
 });

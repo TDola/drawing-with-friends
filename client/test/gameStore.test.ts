@@ -19,6 +19,7 @@ function turnStarted(overrides: Record<string, unknown> = {}): Record<string, un
     turnOrder: [ME, OTHER, ME, OTHER, ME, OTHER],
     drawer: ME,
     word: 'banana',
+    mask: '',
     ...overrides,
   };
 }
@@ -28,13 +29,14 @@ describe('reduceGame: turn:started (R21, R27, R30)', () => {
     let s = createInitialGameState();
     s = reduceGame(s, 'guess:made', { socketId: OTHER, name: 'X', guess: 'nope' });
     s = reduceGame(s, 'guess:accepted', { points: 55, solved: true });
-    s = reduceGame(s, 'word:revealed', { count: 2, prefix: 'ba' });
+    s = reduceGame(s, 'word:revealed', { count: 2, mask: 'ba' });
 
     const next = reduceGame(s, 'turn:started', turnStarted({ turnNumber: 2, drawer: OTHER, word: '' }));
     expect(next.status).toBe('running');
     expect(next.turnNumber).toBe(2);
     expect(next.drawer).toBe(OTHER);
     expect(next.word).toBe(''); // guesser: nothing known yet (R30)
+    expect(next.mask).toBe(''); // guesser: no skeleton until the server sends one
     expect(next.revealed).toBe(0);
     expect(next.solved).toEqual([]);
     expect(next.feed).toEqual([]);
@@ -45,23 +47,40 @@ describe('reduceGame: turn:started (R21, R27, R30)', () => {
   it('the drawer keeps the full word from the personalized event', () => {
     const s = reduceGame(createInitialGameState(), 'turn:started', turnStarted({ word: 'banana' }));
     expect(s.word).toBe('banana');
+    expect(s.mask).toBe(''); // the drawer never needs a skeleton
+  });
+
+  it('a guesser gets the all-underscore skeleton from the first moment', () => {
+    const s = reduceGame(
+      createInitialGameState(),
+      'turn:started',
+      turnStarted({ drawer: OTHER, word: '', mask: '______' }),
+    );
+    expect(s.word).toBe('');
+    expect(s.mask).toBe('______'); // the word length is known up front (C5)
   });
 });
 
 describe('reduceGame: word:revealed (R22, R30)', () => {
-  it('grows the guesser word to the revealed prefix', () => {
-    let s = reduceGame(createInitialGameState(), 'turn:started', turnStarted({ drawer: OTHER, word: '' }));
-    s = reduceGame(s, 'word:revealed', { count: 1, prefix: 'b' });
-    expect(s.word).toBe('b');
+  it('replaces the guesser mask on every reveal tick (random positions)', () => {
+    let s = reduceGame(
+      createInitialGameState(),
+      'turn:started',
+      turnStarted({ drawer: OTHER, word: '', mask: '______' }),
+    );
+    s = reduceGame(s, 'word:revealed', { count: 1, mask: '_b____' });
+    expect(s.mask).toBe('_b____');
     expect(s.revealed).toBe(1);
-    s = reduceGame(s, 'word:revealed', { count: 2, prefix: 'ba' });
-    expect(s.word).toBe('ba');
+    s = reduceGame(s, 'word:revealed', { count: 2, mask: '_b_a__' });
+    expect(s.mask).toBe('_b_a__');
     expect(s.revealed).toBe(2);
+    // the guesser's `word` view stays empty — the mask IS the guesser view
+    expect(s.word).toBe('');
   });
 
-  it('never downgrades the drawer\'s full word to a prefix', () => {
+  it('never touches the drawer\u2019s full word', () => {
     let s = reduceGame(createInitialGameState(), 'turn:started', turnStarted({ word: 'banana' }));
-    s = reduceGame(s, 'word:revealed', { count: 1, prefix: 'b' });
+    s = reduceGame(s, 'word:revealed', { count: 1, mask: 'b_____' });
     expect(s.word).toBe('banana');
     expect(s.revealed).toBe(1);
   });
@@ -123,11 +142,28 @@ describe('reduceGame: turn:ended (R27, R28, C6)', () => {
       solvers: [OTHER],
       points: { [OTHER]: 600 },
       scores,
+      nextDrawer: OTHER,
     });
-    expect(s.lastTurn).toEqual({ word: 'banana', solvers: [OTHER], points: { [OTHER]: 600 } });
+    expect(s.lastTurn).toEqual({
+      word: 'banana',
+      solvers: [OTHER],
+      points: { [OTHER]: 600 },
+      nextDrawer: OTHER,
+    });
     expect(s.solved).toEqual([OTHER]);
     expect(s.scores).toEqual(scores);
     expect(s.word).toBe('banana');
+  });
+
+  it('tolerates a missing nextDrawer (defensive: null)', () => {
+    let s = reduceGame(createInitialGameState(), 'turn:started', turnStarted());
+    s = reduceGame(s, 'turn:ended', {
+      word: 'banana',
+      solvers: [],
+      points: {},
+      scores: [],
+    });
+    expect(s.lastTurn?.nextDrawer).toBeNull();
   });
 
   it('ignores malformed payloads', () => {
@@ -265,6 +301,7 @@ describe('useGame (reactive wrapper)', () => {
       turnOrder: ['a', 'b'],
       drawer: 'b',
       word: 'cd',
+      mask: '',
       revealed: 2,
       solved: [],
       mayGuess: true,
@@ -308,7 +345,8 @@ describe('stateFromGameView (snapshot restore, R22/R29/R30)', () => {
       totalTurns: 6,
       turnOrder: [ME, OTHER, ME, OTHER, ME, OTHER],
       drawer: OTHER,
-      word: 'ba', // revealed prefix only (R30)
+      word: '', // guesser: no full word (R30) — the mask is the view
+      mask: 'ba', // revealed letters at random positions, `_` holes
       revealed: 2,
       solved: [],
       mayGuess: false, // spectator (R29)
@@ -323,7 +361,8 @@ describe('stateFromGameView (snapshot restore, R22/R29/R30)', () => {
     expect(s.status).toBe('running');
     expect(s.turnNumber).toBe(3);
     expect(s.drawer).toBe(OTHER);
-    expect(s.word).toBe('ba');
+    expect(s.word).toBe('');
+    expect(s.mask).toBe('ba');
     expect(s.revealed).toBe(2);
     expect(s.feed).toEqual(feed);
     expect(s.scores).toEqual(view.scores);
@@ -340,6 +379,7 @@ describe('stateFromGameView (snapshot restore, R22/R29/R30)', () => {
       turnOrder: [ME, OTHER],
       drawer: null,
       word: '',
+      mask: '',
       revealed: 0,
       solved: [],
       mayGuess: false,

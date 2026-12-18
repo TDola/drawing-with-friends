@@ -64,7 +64,7 @@ function toState(room: Room, board: BoardStore, games: GameEngines, receiver: st
       .filter((p): p is Player => p !== undefined),
     // R12: the join snapshot MUST carry the full board list in draw order.
     board: board.snapshot(room.code),
-    // R22/R29/R30: PERSONALIZED game view (drawer: full word, others: prefix).
+    // R22/R29/R30: PERSONALIZED game view (drawer: full word, others: underscore mask).
     game: games.viewFor(room.code, receiver),
   };
 }
@@ -72,7 +72,7 @@ function toState(room: Room, board: BoardStore, games: GameEngines, receiver: st
 /**
  * R30: `room:state` is personalized per receiver, so it is emitted socket by
  * socket (a single broadcast payload could not carry the drawer's word for
- * them and the prefix for everyone else).
+ * them and the mask for everyone else).
  */
 function broadcastRoomState(
   io: Io,

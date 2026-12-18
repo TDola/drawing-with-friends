@@ -41,7 +41,7 @@ interface PointerLikeEvent {
 export interface CanvasLike {
   width: number;
   height: number;
-  getBoundingClientRect?(): { left: number; top: number };
+  getBoundingClientRect?(): { left: number; top: number; width?: number; height?: number };
   addEventListener(type: string, fn: (event: PointerLikeEvent) => void): void;
   removeEventListener(type: string, fn: (event: PointerLikeEvent) => void): void;
   getContext(kind: '2d'): unknown | null;
@@ -88,6 +88,14 @@ export interface UseCanvas {
 
 const DEFAULT_FLUSH_MS = 32;
 const DEFAULT_MAX_BATCH = 8;
+
+/** Usable displayed dimension: prefer the rect, fall back to the buffer size. */
+function displayedSize(rectSize: number | undefined, fallback: number): number {
+  if (rectSize !== undefined && Number.isFinite(rectSize) && rectSize > 0) {
+    return rectSize;
+  }
+  return fallback > 0 ? fallback : 1;
+}
 
 /**
  * Own the drawing surface + board state for a room (R10, R13, R15, R16).
@@ -167,8 +175,12 @@ export function useCanvas(deps: UseCanvasDeps = {}): UseCanvas {
       return null;
     }
     const box = c.getBoundingClientRect?.() ?? { left: 0, top: 0 };
-    const w = c.width > 0 ? c.width : 1;
-    const h = c.height > 0 ? c.height : 1;
+    // Normalize against the DISPLAYED (CSS) size, not the buffer size: the
+    // canvas is usually scaled by CSS (width: 100%), and dividing client
+    // pixels by the buffer dimensions would compress every stroke toward
+    // the top-left. Fall back to the buffer size when the rect is unusable.
+    const w = displayedSize(box.width, c.width);
+    const h = displayedSize(box.height, c.height);
     const pixel = { x: event.clientX - box.left, y: event.clientY - box.top };
     if (!Number.isFinite(pixel.x) || !Number.isFinite(pixel.y)) {
       return null;

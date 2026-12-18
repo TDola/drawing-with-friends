@@ -27,7 +27,7 @@ import type {
   TurnStartedBase,
 } from '../../../shared/src/protocol.ts';
 import { createWordDealer } from './dealer.ts';
-import { lettersVisibleAt } from './reveal.ts';
+import { lettersVisibleAt, revealOrder } from './reveal.ts';
 import { normalizeGuess, pointsFromRemainingMs } from './scoring.ts';
 
 /** A room seat as far as the game cares (T27: identity + display name). */
@@ -71,6 +71,11 @@ interface ActiveTurn {
   startMs: number;
   deadlineMs: number;
   revealed: number;
+  /**
+   * R22/R30: the order in which this word's letter positions are revealed —
+   * a random permutation, so letters pop in at RANDOM positions over time.
+   */
+  revealPlan: number[];
   /** Seconds last emitted by `tickTimeleft`; Infinity ⇒ not yet emitted (first tick emits the full seconds). */
   lastSec: number;
   /** Participant socket ids (roster at turn start, R29). */
@@ -91,6 +96,26 @@ const MIN_PLAYERS = 2;
 
 function charLen(s: string): number {
   return Array.from(s).length;
+}
+
+/**
+ * R30: build the guessers' word view from a word, its reveal plan and the
+ * revealed count — revealed letters at their RANDOM plan positions, `_` for
+ * every hidden letter. One code point per letter (emoji-safe).
+ */
+function maskFromPlan(word: string, plan: readonly number[], revealed: number): string {
+  const chars = Array.from(word);
+  const slots: string[] = chars.map(() => '_');
+  const n = Math.min(revealed, plan.length, chars.length);
+  for (let i = 0; i < n; i += 1) {
+    const pos = plan[i];
+    if (typeof pos !== 'number' || !Number.isInteger(pos) || pos < 0 || pos >= chars.length) {
+      continue;
+    }
+    const ch = chars[pos];
+    if (ch !== undefined) slots[pos] = ch;
+  }
+  return slots.join('');
 }
 
 function toFinite(v: unknown, fallback: number): number {
@@ -176,6 +201,17 @@ export class TurnMachine {
     if (count <= t.revealed) return null;
     t.revealed = count;
     return count;
+  }
+
+  /**
+   * R30: the guessers' current word view — the revealed letters at their
+   * RANDOM positions (per this turn's reveal plan), `_` for every hidden
+   * letter. One code point per letter. `''` when no turn is active.
+   */
+  currentMask(): string {
+    const t = this.activeTurn();
+    if (!t) return '';
+    return maskFromPlan(t.word, t.revealPlan, t.revealed);
   }
 
   /**
@@ -295,8 +331,9 @@ export class TurnMachine {
       turnOrder: [...this.turnOrder],
       drawer: running ? drawer : null,
       // R30: the drawer sees the full word; every other receiver sees the
-      // revealed prefix only.
-      word: isDrawer ? word : word.slice(0, revealed),
+      // underscore mask (revealed letters at random positions, R22).
+      word: isDrawer ? word : '',
+      mask: isDrawer ? '' : maskFromPlan(word, t?.revealPlan ?? [], revealed),
       revealed,
       solved: t?.solved ? [...t.solved] : [],
       mayGuess,
@@ -349,13 +386,17 @@ export class TurnMachine {
     this.turnIndex = index;
     const roundTimeMs = this.config.roundTimeMs;
     const turnNumber = index + 1;
+    const word = this.dealer.nextWord() ?? '';
     this.turn = {
       turnNumber,
       drawer,
-      word: this.dealer.nextWord() ?? '',
+      word,
       startMs: nowMs,
       deadlineMs: nowMs + roundTimeMs,
       revealed: 0,
+      // R22/R30: a fresh random reveal order per turn (seed derived from the
+      // game seed + turn index, so replays and later turns differ).
+      revealPlan: revealOrder(charLen(word), this.config.seed + index + 1),
       lastSec: Math.floor(roundTimeMs / 1000) + 1, // first tick emits the full seconds
       members: seats.map((p) => p.socketId),
       names: new Map(seats.map((p) => [p.socketId, p.name])),
@@ -387,6 +428,9 @@ export class TurnMachine {
       solvers: [...t.solved],
       points: { ...t.points },
       scores: this.scoreboard(),
+      // The scheduled next drawer (turnOrder is join order × rounds, R21);
+      // null when this was the game's last turn.
+      nextDrawer: this.turnOrder[this.turnIndex + 1] ?? null,
     };
   }
 

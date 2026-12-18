@@ -1,7 +1,9 @@
 // T31 — Turn display helpers (C4/C5, R22, R31). PURE: no DOM, no reactivity.
 //
-// - `maskWord(word, revealedCount)` — the guesser's word banner: revealed
-//   letters + blank boxes for the rest (C5). Plain text only (C8).
+// - `maskWord(word, revealedCount)` — sequential masking (legacy helper).
+// - `slotsFromMask(mask)` — the guesser's word banner: the server sends the
+//   mask (revealed letters at RANDOM positions, `_` for hidden ones, R22/R30);
+//   this splits it into per-letter slots for rendering (C5). Plain text only (C8).
 // - `formatClock(sec)` — `mm:ss` for the big countdown (R31).
 // - `isUrgent(remainingSec)` — R31 last-5 rule: the guess box flashes with a
 //   red border during the last 5 seconds (toggle every second).
@@ -16,6 +18,16 @@ export interface MaskedWord {
 function toIntClamped(v: unknown, min: number, max: number): number {
   if (typeof v !== 'number' || !Number.isFinite(v)) return min;
   return Math.min(max, Math.max(min, Math.floor(v)));
+}
+
+/**
+ * Split a server mask (revealed letters + `_` holes, R22/R30) into one slot
+ * per letter: the revealed letter, or `''` for a hidden one. Code-point safe.
+ * Defensive: non-strings → [].
+ */
+export function slotsFromMask(mask: unknown): string[] {
+  if (typeof mask !== 'string') return [];
+  return Array.from(mask).map((ch) => (ch === '_' ? '' : ch));
 }
 
 /**

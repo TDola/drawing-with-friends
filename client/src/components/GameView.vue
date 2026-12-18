@@ -5,17 +5,18 @@
 // Thin by design — ALL logic lives in tested .ts modules:
 //   - stores/gameStore.ts (T29): the authoritative turn state (word-as-I-know-
 //     it, revealed, solved, feed, scores, remainingSec) — owned by the app.
-//   - lib/turnDisplay.ts (T31): maskWord / formatClock / isUrgent.
+//   - lib/turnDisplay.ts (T31): slotsFromMask / formatClock / isUrgent.
 //   - lib/gameSideList.ts (T33): the C5 side list + wrong-guess feed +
 //     guess-box decision.
 //   - composables/useCanvas.ts (T20): the shared board (tool/size/colour).
 //
 // - Drawer (C4): the FULL word banner (R30), the large countdown (R31),
 //   the canvas + tools (C7).
-// - Guesser (C5): revealed prefix + blank boxes (R22), the large real-time
-//   countdown (R31), the guess box (Enter submits, stays focused, rapid wrong
-//   guesses OK; on correct → lock + "got it! +N"; red-border flash in the
-//   last 5 s, R31), the dimmed wrong-guess feed, and the side list
+// - Guesser (C5): the underscore skeleton with letters filling in at RANDOM
+//   positions (R22/R30, server-sent mask), the large real-time countdown
+//   (R31), the guess box (Enter submits, stays focused, rapid wrong guesses
+//   OK; on correct → lock + "got it! +N"; red-border flash in the last 5 s,
+//   R31), the dimmed wrong-guess feed, and the side list
 //   (avatar+name+live score, current drawer marked, solved ✓).
 // - C8: all peer text is plain text (no v-html).
 //
@@ -27,7 +28,7 @@ import { computed, onMounted, ref } from 'vue';
 import type { RoomState } from '../../../shared/src/protocol.ts';
 import type { UseCanvas } from '../composables/useCanvas.ts';
 import type { GameState } from '../stores/gameStore.ts';
-import { formatClock, maskWord } from '../lib/turnDisplay.ts';
+import { formatClock, slotsFromMask } from '../lib/turnDisplay.ts';
 import { feedRows, guessBox, sideRows } from '../lib/gameSideList.ts';
 import Toolbar from './Toolbar.vue';
 
@@ -58,7 +59,9 @@ const emit = defineEmits<{
 
 // ------------------------------------------------------------- derived view
 const isDrawer = computed(() => props.state.drawer === props.mySocketId);
-const wordMask = computed(() => maskWord(props.state.word, props.state.revealed));
+// R30: the server sends the guesser mask (revealed letters at random
+// positions, `_` holes) — one slot per letter, blanks for hidden ones.
+const wordSlots = computed(() => slotsFromMask(props.state.mask));
 const clock = computed(() => formatClock(props.state.remainingSec));
 const box = computed(() =>
   guessBox({
@@ -145,11 +148,11 @@ function onGuessKeydown(event: KeyboardEvent): void {
         <template v-else>
           <span
             class="gameview__word__mask"
-            aria-label="Revealed letters"
+            aria-label="Word being guessed"
           >
             <span
-              v-for="(slot, i) in wordMask.slots"
-              :key="i"
+              v-for="(slot, i) in wordSlots"
+              :key="slot === '' ? `blank-${i}` : `lit-${slot}-${i}`"
               class="gameview__word__slot"
               :class="{ 'gameview__word__slot--blank': slot === '' }"
             >
@@ -157,7 +160,7 @@ function onGuessKeydown(event: KeyboardEvent): void {
             </span>
           </span>
           <span
-            v-if="wordMask.slots.length === 0"
+            v-if="wordSlots.length === 0"
             class="muted"
           >
             Guess the word…
@@ -352,6 +355,7 @@ function onGuessKeydown(event: KeyboardEvent): void {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  animation: view-in 0.3s ease both;
 }
 .gameview__head {
   display: flex;
@@ -386,6 +390,12 @@ function onGuessKeydown(event: KeyboardEvent): void {
   text-transform: uppercase;
   border-bottom: 3px solid var(--border, #d0d5dd);
 }
+/* A letter just appeared in its slot: pop it in. The v-for key changes when a
+   slot flips from blank to lit, remounting the span so the animation reples. */
+.gameview__word__slot:not(.gameview__word__slot--blank) {
+  animation: slot-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  color: var(--accent, #4f46e5);
+}
 .gameview__word__slot--blank {
   border-bottom-color: transparent;
 }
@@ -400,6 +410,7 @@ function onGuessKeydown(event: KeyboardEvent): void {
 .gameview__clock--urgent {
   color: var(--danger, #d64545);
   border-color: var(--danger, #d64545);
+  animation: clock-pulse 1s ease-in-out infinite;
 }
 .gameview__turn {
   margin: 0;
@@ -444,6 +455,7 @@ function onGuessKeydown(event: KeyboardEvent): void {
   color: var(--success, #2f9e44);
   border: 1px solid var(--success, #2f9e44);
   border-radius: 8px;
+  animation: banner-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .gameview__guessbox {
   border: 2px solid var(--border, #d0d5dd);
@@ -499,6 +511,7 @@ function onGuessKeydown(event: KeyboardEvent): void {
   align-items: center;
   gap: 0.4rem;
   opacity: 0.7;
+  animation: feed-in 0.3s ease both;
 }
 .gameview__feed__avatar,
 .gameview__side__avatar {

@@ -76,7 +76,7 @@ export interface RoomState {
   board: BoardPrimitive[];
   /**
    * Personalized game view for the receiver (R22, R29, R30): the drawer gets
-   * the full word, everyone else the revealed prefix; `null` when no game has
+   * the full word, everyone else the underscore mask; `null` when no game has
    * started in this room. Each receiver gets their OWN personalized snapshot.
    */
   game: GameView | null;
@@ -236,20 +236,27 @@ export interface TurnStartedBase {
 
 /**
  * `turn:started` as RECEIVED — personalized per receiver (R30): the drawer
- * gets the full current word in `word`, every other receiver gets `''`
- * (they learn letters via `word:revealed.prefix`). Emitted socket-by-socket.
+ * gets the full current word in `word`; every other receiver gets `word: ''`
+ * plus an all-underscore `mask` (one `_` per letter, so guessers know the
+ * word length from the first moment — letters fill in randomly via
+ * `word:revealed`). Emitted socket-by-socket.
  */
 export interface TurnStartedInfo extends TurnStartedBase {
   /** The receiver's word view (R30): full word for the drawer, `''` otherwise. */
   word: string;
+  /** The guessers' skeleton: one `_` per letter (`''` for the drawer). */
+  mask: string;
 }
 
-/** `word:revealed` (R22): reveal progress + the revealed prefix (R30). */
+/** `word:revealed` (R22): reveal progress + the guessers' current mask (R30). */
 export interface WordRevealedInfo {
   /** Letters revealed so far. */
   count: number;
-  /** The first `count` letters (the guessers' view; R30). */
-  prefix: string;
+  /**
+   * The guessers' word view: revealed letters at RANDOM positions, `_` for
+   * every hidden letter (R30). One code point per letter.
+   */
+  mask: string;
 }
 
 /** `turn:ended` (R27, R28). */
@@ -262,12 +269,19 @@ export interface TurnEndedInfo {
   points: Record<string, number>;
   /** Cumulative scores after this turn (R28). */
   scores: ScoreboardRow[];
+  /**
+   * The NEXT drawer's socket id (scheduled seat), or `null` when this was the
+   * last turn of the game. The server holds the turn-end state for a moment
+   * before starting the next turn, so clients can announce who is up next.
+   */
+  nextDrawer: string | null;
 }
 
 /**
  * Receiver-personalized game view, included in join snapshots (R22, R29, R30).
- * The drawer sees the full `word`; every other receiver sees only the revealed
- * prefix. Never a whole word list (R30).
+ * The drawer sees the full `word`; every other receiver sees `word: ''` plus
+ * the `mask` (revealed letters at random positions, `_` for hidden ones).
+ * Never a whole word list (R30).
  */
 export interface GameView {
   status: 'running' | 'ended';
@@ -278,8 +292,10 @@ export interface GameView {
   turnOrder: string[];
   /** Current drawer when running (socket id), null when ended. */
   drawer: string | null;
-  /** The receiver's word view: full word for the drawer, revealed prefix for others (R30). */
+  /** The receiver's word view: full word for the drawer, `''` for guessers (R30). */
   word: string;
+  /** The guessers' skeleton (revealed letters + `_` holes); `''` for the drawer. */
+  mask: string;
   /** How many letters revealed so far (R22). */
   revealed: number;
   /** Players who solved the current turn (socket ids). */
@@ -376,7 +392,7 @@ export interface ServerToClientEvents {
   // ---- game (R22, R26–R28, R31)
   /** Broadcast: a turn started (R27). Personalized per receiver (R30). */
   'turn:started': (info: TurnStartedInfo) => void;
-  /** Broadcast: reveal progressed (R22, server-ticked); `count` = letters revealed, `prefix` = those letters (R30). */
+  /** Broadcast: reveal progressed (R22, server-ticked); `count` = letters revealed, `mask` = the guessers' underscore mask (R30). */
   'word:revealed': (info: WordRevealedInfo) => void;
   /** Broadcast (R31): authoritative countdown tick, every 1 s. */
   'turn:timeleft': (remainingSec: number) => void;

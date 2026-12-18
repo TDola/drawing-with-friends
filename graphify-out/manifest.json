@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "client/src/App.vue": {
-    "mtime": 1797535176.197733,
-    "seen": 1797535369.5613148,
-    "ast_hash": "98fcb2558cec9817176f921b229d1117",
+    "mtime": 1797602447.5697384,
+    "seen": 1797602933.0696077,
+    "ast_hash": "a227dead8dafaa750ae0e322fe307a20",
     "semantic_hash": ""
   },
   "client/src/composables/formatRoomCode.ts": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797451730.9111018,
-    "seen": 1797451999.7862034,
-    "ast_hash": "52e447da324085f5562932749ae73e51",
+    "mtime": 1797603277.9099984,
+    "seen": 1797603316.8347194,
+    "ast_hash": "8d8433ebd98610fd27e76a8e6b7b153e",
     "semantic_hash": ""
   },
   "server/package.json": {
@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "server/src/app.ts": {
-    "mtime": 1797536818.352294,
-    "seen": 1797541388.475631,
-    "ast_hash": "832c10b7781c7eca435b8862601f8b4d",
+    "mtime": 1797602296.0925627,
+    "seen": 1797602933.0696676,
+    "ast_hash": "d3e7d21e03d1cccf4c07706591263326",
     "semantic_hash": ""
   },
   "server/src/index.ts": {
@@ -96,9 +96,9 @@
     "semantic_hash": ""
   },
   "shared/src/protocol.ts": {
-    "mtime": 1797535885.3279736,
-    "seen": 1797541388.4756484,
-    "ast_hash": "58e41291523f9f2ce29b95034d9f4255",
+    "mtime": 1797602157.2064118,
+    "seen": 1797602933.0696971,
+    "ast_hash": "c11a82a16622fe233ee69879f79775b0",
     "semantic_hash": ""
   },
   "tsconfig.base.json": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797452514.5881195,
-    "seen": 1797452529.7980375,
-    "ast_hash": "2529ad01b67fae1754f33f509a7f2a7c",
+    "mtime": 1797603280.429882,
+    "seen": 1797603316.8347561,
+    "ast_hash": "f00a521673ee1fd19539b11ebebf7c41",
     "semantic_hash": ""
   },
   "client/AGENTS.md": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "docs/plan.md": {
-    "mtime": 1797469097.6878016,
-    "seen": 1797469798.51306,
-    "ast_hash": "7308585fe10cc16d36f4f050702aebc4",
+    "mtime": 1797602912.9184978,
+    "seen": 1797602933.0697048,
+    "ast_hash": "ab10dbc57094845d408f03ccc88d013b",
     "semantic_hash": ""
   },
   "server/AGENTS.md": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "docs/tasks.md": {
-    "mtime": 1797541366.9123576,
-    "seen": 1797541388.475657,
-    "ast_hash": "ee7005602ad53aa6a14c206eac1dc9a1",
+    "mtime": 1797602921.2389445,
+    "seen": 1797602933.0697057,
+    "ast_hash": "7f58ba46fc2a7f748184680c0c29f5b8",
     "semantic_hash": ""
   },
   "server/src/util/codes.ts": {
@@ -210,9 +210,9 @@
     "semantic_hash": ""
   },
   "server/src/handlers/roomHandlers.ts": {
-    "mtime": 1797536841.9571736,
-    "seen": 1797541388.475634,
-    "ast_hash": "ce562e4058a3c079f0fe87733fda2518",
+    "mtime": 1797602773.1916442,
+    "seen": 1797602933.0696766,
+    "ast_hash": "3ca106871fd721df20ef56e7c2df614a",
     "semantic_hash": ""
   },
   "server/test/roomHandlers.test.ts": {
@@ -246,15 +246,15 @@
     "semantic_hash": ""
   },
   "client/src/composables/useAppView.ts": {
-    "mtime": 1797514579.6147761,
-    "seen": 1797514757.1204934,
-    "ast_hash": "ed172ff6a292e791d3500a06fb1b19e0",
+    "mtime": 1797600717.7766485,
+    "seen": 1797601073.0194526,
+    "ast_hash": "2f088d69a4ad1d1c77799590e87bd62e",
     "semantic_hash": ""
   },
   "client/test/useAppView.test.ts": {
-    "mtime": 1797514658.888721,
-    "seen": 1797514757.1204998,
-    "ast_hash": "f0b515f067d7d4a1cb059d80a90a833e",
+    "mtime": 1797600944.3005686,
+    "seen": 1797601073.0194864,
+    "ast_hash": "6237c1ae46cc42df4ab1858de291bf76",
     "semantic_hash": ""
   },
   "client/src/components/AvatarPicker.vue": {
@@ -312,15 +312,15 @@
     "semantic_hash": ""
   },
   "client/test/playerList.test.ts": {
-    "mtime": 1797535977.9798613,
-    "seen": 1797541388.4756205,
-    "ast_hash": "5dcadd3424cf3e0ff22401142c12239b",
+    "mtime": 1797549960.3664646,
+    "seen": 1797601073.0194824,
+    "ast_hash": "c6fe4a5fc000853fb8ba9921f578ec4f",
     "semantic_hash": ""
   },
   "client/test/useRoomState.test.ts": {
-    "mtime": 1797536006.4294612,
-    "seen": 1797541388.4756234,
-    "ast_hash": "68c320947a510f41f3c9dd981bf7108f",
+    "mtime": 1797549960.3674693,
+    "seen": 1797601073.019489,
+    "ast_hash": "fa54d35f16384c6e037d96fc98bfd0ab",
     "semantic_hash": ""
   },
   "client/src/components/CanvasBoard.vue": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "client/src/composables/useCanvas.ts": {
-    "mtime": 1797540758.0155585,
-    "seen": 1797541388.4755988,
-    "ast_hash": "099d945723dcea843053775081107337",
+    "mtime": 1797600741.5680718,
+    "seen": 1797601073.0194535,
+    "ast_hash": "cad197beedbadeaf5e21d529e3f718f7",
     "semantic_hash": ""
   },
   "client/src/lib/boardOps.ts": {
@@ -402,9 +402,9 @@
     "semantic_hash": ""
   },
   "client/test/useCanvas.test.ts": {
-    "mtime": 1797540956.508514,
-    "seen": 1797541388.4756224,
-    "ast_hash": "66506665d10286a13c507985b87e4910",
+    "mtime": 1797600908.3647506,
+    "seen": 1797601073.0194874,
+    "ast_hash": "a5004bf8e5999837fe9df363f6b2dfe0",
     "semantic_hash": ""
   },
   "server/src/board/boardStore.ts": {
@@ -435,6 +435,186 @@
     "mtime": 1797538219.244407,
     "seen": 1797541388.475655,
     "ast_hash": "3677938a13bfae3050059c66391a3bcb",
+    "semantic_hash": ""
+  },
+  "client/src/components/GameOver.vue": {
+    "mtime": 1797602478.576388,
+    "seen": 1797602933.0696146,
+    "ast_hash": "ef8546378db1f4ddb37f8aa8fa9b5d64",
+    "semantic_hash": ""
+  },
+  "client/src/components/GameView.vue": {
+    "mtime": 1797602773.1916442,
+    "seen": 1797602933.0696156,
+    "ast_hash": "6b73ccae77c96dc36ab536a725405794",
+    "semantic_hash": ""
+  },
+  "client/src/components/StartGame.vue": {
+    "mtime": 1797559742.5232306,
+    "seen": 1797601073.0194468,
+    "ast_hash": "8a4d9f6a314b608fbdb9023551fce448",
+    "semantic_hash": ""
+  },
+  "client/src/components/TurnEndOverlay.vue": {
+    "mtime": 1797602414.304809,
+    "seen": 1797602933.069621,
+    "ast_hash": "990d29a552426bda063f1274c45a0177",
+    "semantic_hash": ""
+  },
+  "client/src/composables/useReconnect.ts": {
+    "mtime": 1797563725.6548657,
+    "seen": 1797601073.0194542,
+    "ast_hash": "00652d082d32e918a877b7a5bf83ac51",
+    "semantic_hash": ""
+  },
+  "client/src/lib/gameSideList.ts": {
+    "mtime": 1797561258.6854932,
+    "seen": 1797601073.0194635,
+    "ast_hash": "e03c7a630736491e3b1d346f01235c72",
+    "semantic_hash": ""
+  },
+  "client/src/lib/scoreboard.ts": {
+    "mtime": 1797561879.444061,
+    "seen": 1797601073.0194676,
+    "ast_hash": "829fa9ce04993baddee40ce6b373da38",
+    "semantic_hash": ""
+  },
+  "client/src/lib/startConfig.ts": {
+    "mtime": 1797557916.754043,
+    "seen": 1797601073.0194683,
+    "ast_hash": "ee749abc72f84fa89b3878f38564c448",
+    "semantic_hash": ""
+  },
+  "client/src/lib/turnDisplay.ts": {
+    "mtime": 1797602341.8609707,
+    "seen": 1797602933.0696406,
+    "ast_hash": "4bea6f8aab00033ff324ca0e865408aa",
+    "semantic_hash": ""
+  },
+  "client/src/stores/gameStore.ts": {
+    "mtime": 1797602330.2746634,
+    "seen": 1797602933.0696425,
+    "ast_hash": "94ce57d2165e485beb8613411e99e961",
+    "semantic_hash": ""
+  },
+  "client/test/gameSideList.test.ts": {
+    "mtime": 1797561292.3461373,
+    "seen": 1797601073.0194776,
+    "ast_hash": "75125bd226a69f426546f2840bfc0877",
+    "semantic_hash": ""
+  },
+  "client/test/gameStore.test.ts": {
+    "mtime": 1797602833.8091629,
+    "seen": 1797602933.0696502,
+    "ast_hash": "95b8beacc64f62fbde55567940c0683d",
+    "semantic_hash": ""
+  },
+  "client/test/scoreboard.test.ts": {
+    "mtime": 1797561955.9120598,
+    "seen": 1797601073.019483,
+    "ast_hash": "c2cd22b9640f43c437de0999be62127f",
+    "semantic_hash": ""
+  },
+  "client/test/startConfig.test.ts": {
+    "mtime": 1797557852.0935333,
+    "seen": 1797601073.019485,
+    "ast_hash": "1309fd6a67aebdfb7b0ce62ba59ac07d",
+    "semantic_hash": ""
+  },
+  "client/test/turnDisplay.test.ts": {
+    "mtime": 1797602761.496488,
+    "seen": 1797602933.0696566,
+    "ast_hash": "1113ef717d2851bc942138628e9ead19",
+    "semantic_hash": ""
+  },
+  "client/test/useReconnect.test.ts": {
+    "mtime": 1797563709.7716384,
+    "seen": 1797601073.0194883,
+    "ast_hash": "a9f9db077949e86301b8fc94f1d32eb4",
+    "semantic_hash": ""
+  },
+  "server/src/game/dealer.ts": {
+    "mtime": 1797550878.5834467,
+    "seen": 1797601073.0194988,
+    "ast_hash": "c5daa061b980134b18a419b1d5eb729b",
+    "semantic_hash": ""
+  },
+  "server/src/game/engine.ts": {
+    "mtime": 1797602296.091563,
+    "seen": 1797602933.0696702,
+    "ast_hash": "336b1ea05a4b23e308da2295d743b9cf",
+    "semantic_hash": ""
+  },
+  "server/src/game/reveal.ts": {
+    "mtime": 1797602816.8762827,
+    "seen": 1797602933.069671,
+    "ast_hash": "35289eb0f636838fb14e8105d9f4a777",
+    "semantic_hash": ""
+  },
+  "server/src/game/scoring.ts": {
+    "mtime": 1797550365.6936915,
+    "seen": 1797601073.0195012,
+    "ast_hash": "b01e24d06363652ca3af5171a32fd711",
+    "semantic_hash": ""
+  },
+  "server/src/game/turnMachine.ts": {
+    "mtime": 1797602816.8762827,
+    "seen": 1797602933.0696728,
+    "ast_hash": "7fa2f9180569726312bcbd169db790f5",
+    "semantic_hash": ""
+  },
+  "server/src/game/words.ts": {
+    "mtime": 1797550307.8434768,
+    "seen": 1797601073.0195029,
+    "ast_hash": "82024f875d20f8fef0f03737e2069d93",
+    "semantic_hash": ""
+  },
+  "server/src/handlers/gameHandlers.ts": {
+    "mtime": 1797554379.200845,
+    "seen": 1797601073.0195045,
+    "ast_hash": "f7b05539488472581b0e70e5a7e4108f",
+    "semantic_hash": ""
+  },
+  "server/test/dealer.test.ts": {
+    "mtime": 1797550947.898183,
+    "seen": 1797601073.019517,
+    "ast_hash": "06ba2157a5e93c17ad40fb9543e6077f",
+    "semantic_hash": ""
+  },
+  "server/test/engine.test.ts": {
+    "mtime": 1797602816.8775907,
+    "seen": 1797602933.0696888,
+    "ast_hash": "0d8cfecf2ee1bb937ad400fdd1fb48ff",
+    "semantic_hash": ""
+  },
+  "server/test/reveal.test.ts": {
+    "mtime": 1797602547.7683775,
+    "seen": 1797602933.0696907,
+    "ast_hash": "8bef061bd85d2f59e7b0b8c8c1c69483",
+    "semantic_hash": ""
+  },
+  "server/test/scoring.test.ts": {
+    "mtime": 1797550404.1189888,
+    "seen": 1797601073.019523,
+    "ast_hash": "6e67a0a37e5019ccf9ca8dfa6335bc7c",
+    "semantic_hash": ""
+  },
+  "server/test/turnMachine.test.ts": {
+    "mtime": 1797602863.32638,
+    "seen": 1797602933.0696943,
+    "ast_hash": "0f353f8bb3f7914dbcfec4d654bf0d5d",
+    "semantic_hash": ""
+  },
+  "server/test/words.test.ts": {
+    "mtime": 1797550460.7257104,
+    "seen": 1797601073.0195243,
+    "ast_hash": "f6e37f063019455ba45806a9bc72c39d",
+    "semantic_hash": ""
+  },
+  "serve.mjs": {
+    "mtime": 1797603275.7741497,
+    "seen": 1797603316.834721,
+    "ast_hash": "2fe1ac58f9fd96ac04612598d7c534dc",
     "semantic_hash": ""
   },
   "package-lock.json": {

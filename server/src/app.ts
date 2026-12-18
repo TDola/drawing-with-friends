@@ -42,7 +42,14 @@ export function createApp(options: AppOptions): App {
   });
   const store = new RoomStore();
   const board = new BoardStore();
-  const engines = new GameEngines(io, store, options.gameOptions);
+  // Every turn start wipes the canvas: clear the room's board and tell the
+  // room (the existing `board:cleared` broadcast; the client pipeline
+  // re-renders the now-empty board list).
+  const onTurnStarted = (code: string): void => {
+    board.clear(code);
+    io.to(code).emit('board:cleared');
+  };
+  const engines = new GameEngines(io, store, { ...options.gameOptions, onTurnStarted });
   registerBoardHandlers(io, store, board);
   registerRoomHandlers(io, store, board, engines);
   registerGameHandlers(io, store, engines);

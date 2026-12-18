@@ -139,7 +139,7 @@ describe('game engine (T28)', () => {
   beforeAll(async () => {
     app = createApp({
       clientOrigin: 'http://localhost:5173',
-      gameOptions: { now: clock.now, tickMs: 60_000 }, // auto-ticks disabled in practice (virtual clock)
+      gameOptions: { now: clock.now, tickMs: 60_000, turnEndHoldMs: 3_000 }, // auto-ticks disabled in practice (virtual clock)
     });
     await new Promise<void>((resolve) => app.http.listen(0, resolve));
     url = `http://127.0.0.1:${(app.http.address() as AddressInfo).port}`;
@@ -192,7 +192,8 @@ describe('game engine (T28)', () => {
 
     // ---- correct guess: PRIVATE ack + event (R26), exact R24 points
     // Register EVERY listener before triggering: the server emits
-    // guess:accepted, turn:ended AND the next turn:started before the ack.
+    // guess:accepted and turn:ended before the ack; the next turn:started
+    // only arrives once the turn-end hold has elapsed (a later tick).
     clock.set(1_004_000); // 4000 ms in → 6000 ms left → 600 points
     const accepted = expectEvent<{ points: number; solved: boolean }>(guest, 'guess:accepted');
     const endedH = expectEvent<TurnEndedInfo>(host, 'turn:ended');
@@ -212,20 +213,28 @@ describe('game engine (T28)', () => {
     expect(ended.word).toBe(word);
     expect(ended.solvers).toEqual([guestId]);
     expect(ended.points).toEqual({ [guestId]: 600 });
+    // C6: the overlay can announce who is up next — the scheduled turn-2 drawer.
+    expect(ended.nextDrawer).toBe(guestId);
     const scoreById = new Map(ended.scores.map((r) => [r.socketId, r.score]));
     expect(scoreById.get(guestId)).toBe(600);
     expect(scoreById.get(hostId)).toBe(0);
 
-    // ---- next turn started (R27) with the second drawer (personalized, R30)
+    // ---- next turn started (R27) with the second drawer (personalized, R30).
+    // The server HOLDS the ended turn (turnEndHoldMs = 3000) so the overlay
+    // can sit: turn 1 ended at 1_004_000 → the hold expires at 1_007_000.
+    expect(await seesEvent(host, 'turn:started')).toBe(false); // still held
+    clock.set(1_007_000);
+    engine(code).tick();
     const started2 = await t2h;
     const started2Guest = await t2g;
     expect(started2).toMatchObject({ turnNumber: 2, drawer: guestId, totalTurns: 2 });
     expect(started2.word).toBe(''); // host is not the turn-2 drawer
+    expect(started2.mask).toBe('_'.repeat(started2Guest.word.length)); // underscores, one per letter
     expect(started2Guest.word).toEqual(expect.stringMatching(/^[a-z]+$/)); // guest IS the drawer
 
     // ---- turn 2 times out (R25) with no solvers → game over (R27)
-    // turn 2 started at 1_004_000 with 10 s → deadline 1_014_000
-    clock.set(1_014_000);
+    // turn 2 started at 1_007_000 with 10 s → deadline 1_017_000
+    clock.set(1_017_000);
     const ended2h = expectEvent<TurnEndedInfo>(host, 'turn:ended');
     const ended2g = expectEvent<TurnEndedInfo>(guest, 'turn:ended');
     const overH = expectEvent<Array<{ socketId: string; score: number }>>(host, 'game:ended');
@@ -235,7 +244,12 @@ describe('game engine (T28)', () => {
     expect(await ended2g).toEqual(ended2);
     expect(ended2.solvers).toEqual([]);
     expect(ended2.points).toEqual({});
+    // the game's LAST turn announces no next drawer
+    expect(ended2.nextDrawer).toBeNull();
 
+    // game:ended follows the hold (1_017_000 + 3000)
+    clock.set(1_020_000);
+    engine(code).tick();
     const over = await overH;
     expect(await overG).toEqual(over);
     expect(over).toEqual([
@@ -244,7 +258,7 @@ describe('game engine (T28)', () => {
     ]);
 
     // ---- replay (C6 "play again"): a new game may start after game:ended
-    clock.set(1_020_000);
+    clock.set(1_023_000);
     const replayH = expectEvent<TurnStartedInfo>(host, 'turn:started');
     const replayAck = await startGame(host, { words: 'red, blue', rounds: 1, roundTime: 10 });
     expect(replayAck).toEqual({ ok: true });
@@ -254,6 +268,49 @@ describe('game engine (T28)', () => {
     // the running game is not restartable (R18)
     const busy = await startGame(host, { words: 'red, blue', rounds: 1, roundTime: 10 });
     expect(busy).toEqual({ ok: false, reason: 'game-running' });
+  }, 15000);
+
+  it('turn change wipes the board: fresh canvas per turn, after the hold', async () => {
+    const { code, host, guest } = await freshRoom();
+    clock.set(6_000_000);
+    const started = expectEvent<TurnStartedInfo>(host, 'turn:started');
+    const ack = await startGame(host, { words: 'red, blue', rounds: 1, roundTime: 10 });
+    expect(ack).toEqual({ ok: true });
+    await started;
+
+    // the guest draws a stroke during turn 1 → the board has content
+    const begin = (await (guest as unknown as RawAckSocket).emitWithAck('stroke:begin', {
+      color: '#ff0000',
+      width: 0.05,
+      tool: 'pen',
+      points: [[0.1, 0.1]],
+    })) as { ok: boolean; id?: string };
+    expect(begin.ok).toBe(true);
+    guest.emit('stroke:end', { id: begin.id ?? '' });
+    const before = await join(host, code, 'Host');
+    expect(before.board.length).toBeGreaterThan(0);
+
+    // the last (only) non-drawer solves → turn:ended; the board SURVIVES the
+    // hold (the overlay gets its moment) ...
+    const fullWord = (await join(host, code, 'Host')).game?.word ?? '';
+    expect(['red', 'blue']).toContain(fullWord);
+    clock.set(6_002_000);
+    const endedH = expectEvent<TurnEndedInfo>(host, 'turn:ended');
+    await guess(guest, fullWord);
+    expect((await endedH).solvers).toEqual([guest.id]);
+    const held = await join(host, code, 'Host');
+    expect(held.board.length).toBeGreaterThan(0); // not wiped yet
+    expect(await seesEvent(host, 'board:cleared')).toBe(false);
+
+    // ... and is wiped exactly when the held turn advances.
+    const cleared = expectEvent<void>(host, 'board:cleared');
+    const t2 = expectEvent<TurnStartedInfo>(host, 'turn:started');
+    clock.set(6_005_000); // 6_002_000 + turnEndHoldMs (3000)
+    engine(code).tick();
+    await t2;
+    await cleared;
+    const after = await join(host, code, 'Host');
+    expect(after.board).toEqual([]);
   }, 15000);
 
   it('reveal cadence + countdown ticks (R22, R31) on a controlled 2-letter word', async () => {
@@ -282,31 +339,33 @@ describe('game engine (T28)', () => {
     eng.tick();
     expect(await seesEvent(host, 'word:revealed')).toBe(false); // not yet at cadence
 
-    const rev1 = expectEvent<{ count: number; prefix: string }>(host, 'word:revealed');
+    const rev1 = expectEvent<{ count: number; mask: string }>(host, 'word:revealed');
     clock.set(2_005_000);
     eng.tick();
     const r1 = await rev1;
     expect(r1.count).toBe(1);
-    expect(r1.prefix).toHaveLength(1);
+    // R30: the mask is the full word length — one slot per letter, `_` holes
+    expect(r1.mask).toHaveLength(2);
+    expect(r1.mask.replace(/_/g, '')).toHaveLength(1); // exactly one letter visible
 
     clock.set(2_009_999);
     eng.tick();
     expect(await seesEvent(host, 'word:revealed')).toBe(false); // no double-emit
 
     // deadline: last letter AND the timeout end (R25)
-    const rev2 = expectEvent<{ count: number; prefix: string }>(host, 'word:revealed');
+    const rev2 = expectEvent<{ count: number; mask: string }>(host, 'word:revealed');
     const ended = expectEvent<TurnEndedInfo>(host, 'turn:ended');
     clock.set(2_010_000);
     eng.tick();
     const r2 = await rev2;
     expect(r2.count).toBe(2);
-    expect(r2.prefix).toHaveLength(2);
+    expect(r2.mask).not.toContain('_'); // every letter revealed
     const endedInfo = await ended;
     expect(endedInfo.solvers).toEqual([]);
     expect(endedInfo.word).toHaveLength(2);
   }, 15000);
 
-  it('mid-turn joiner: spectator snapshot with feed, scores, revealed prefix (R22, R29, R30)', async () => {
+  it('mid-turn joiner: spectator snapshot with feed, scores, underscore mask (R22, R29, R30)', async () => {
     const { code, host, guest } = await freshRoom();
     clock.set(3_000_000);
     const started = expectEvent<TurnStartedInfo>(host, 'turn:started');
@@ -317,7 +376,7 @@ describe('game engine (T28)', () => {
     // a wrong guess lands in the feed (R26)
     clock.set(3_002_000);
     await guess(guest, 'wrong');
-    // drawer's full word (personalized) for the prefix assertion
+    // drawer's full word (personalized) for the mask assertion
     const fullWord = (await join(host, code, 'Host')).game?.word ?? '';
     expect(['apple', 'banana']).toContain(fullWord);
 
@@ -331,8 +390,12 @@ describe('game engine (T28)', () => {
     expect(game.mayGuess).toBe(false); // spectator (R29)
     expect(game.drawer).toBe(host.id);
     expect(game.feed).toEqual([{ socketId: guest.id, name: 'Guest', guess: 'wrong' }]);
-    // R30: prefix only, consistent with the revealed count
-    expect(game.word).toBe(fullWord.slice(0, game.revealed));
+    // R30: the guesser view is the underscore skeleton — one slot per letter,
+    // exactly `revealed` letters visible, the rest `_` holes (random positions)
+    expect(game.word).toBe('');
+    expect(game.mask).toHaveLength(fullWord.length);
+    expect(game.mask.replace(/_/g, '')).toHaveLength(game.revealed);
+    for (const ch of game.mask.replace(/_/g, '')) expect(fullWord).toContain(ch);
     expect(game.scores).toHaveLength(2);
     expect(game.remainingSec).toBeGreaterThanOrEqual(0);
 

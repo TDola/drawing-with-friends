@@ -9,6 +9,7 @@ Scaffold for a multiplayer drawing game. No game logic yet.
 ```powershell
 npm install
 npm run dev      # server :9090, client :5173
+npm run serve    # production mode: built client + server on one port (:9090)
 npm run check    # lint + typecheck + tests
 ```
 

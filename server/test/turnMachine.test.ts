@@ -281,14 +281,37 @@ describe('turnMachine: roster changes (R29 edge cases)', () => {
 });
 
 describe('turnMachine: snapshots (R22, R28, R29, R30)', () => {
-  it('drawer sees the full word; guessers see the revealed prefix only', () => {
+  it('drawer sees the full word; guessers see the underscore mask (random positions)', () => {
     const m = new TurnMachine(['abcde'], { rounds: 1, roundTimeMs: ROUND_MS, seed: 1 });
     m.start([A, B], T0);
     const word = 'abcde';
     m.tickReveal(T0 + 4000); // 2 letters revealed
     expect(m.snapshot('a', T0 + 1000).word).toBe(word); // drawer: full word
-    expect(m.snapshot('b', T0 + 1000).word).toBe(word.slice(0, 2)); // guesser: prefix
-    expect(m.snapshot('b', T0 + 1000).revealed).toBe(2);
+    expect(m.snapshot('a', T0 + 1000).mask).toBe(''); // drawer: no skeleton
+    const guesser = m.snapshot('b', T0 + 1000);
+    expect(guesser.word).toBe(''); // guesser: no full word (R30)
+    expect(guesser.revealed).toBe(2);
+    // R22/R30: one slot per letter; exactly `revealed` letters are visible,
+    // the rest are `_` holes — at RANDOM positions, not a prefix.
+    expect(guesser.mask).toHaveLength(5);
+    const visible = Array.from(guesser.mask).filter((ch) => ch !== '_');
+    expect(visible).toHaveLength(2);
+    for (const ch of visible) expect(word).toContain(ch);
+    // the current mask matches what the engine emits on reveal ticks
+    expect(m.currentMask()).toBe(guesser.mask);
+  });
+
+  it('endTurn reports the scheduled next drawer; null on the game’s last turn', () => {
+    // 1 round × 2 players → schedule [a, b]: two turns, then the game is over.
+    const m = new TurnMachine(WORDS, { rounds: 1, roundTimeMs: ROUND_MS, seed: SEED });
+    m.start([A, B], T0);
+    // turn 1 (drawer a) ends by timeout → next drawer is b
+    const ended1 = m.endTurnIfTimeout(deadlineOf(1));
+    expect(ended1?.nextDrawer).toBe('b');
+    m.nextTurn([A, B], startOf(2));
+    // the game's LAST turn announces no next drawer (game:ended follows)
+    const ended2 = m.endTurnIfTimeout(deadlineOf(2));
+    expect(ended2?.nextDrawer).toBeNull();
   });
 
   it('flags the spectator: mayGuess false for them, drawer, and solvers', () => {

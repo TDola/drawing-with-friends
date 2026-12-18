@@ -3,7 +3,7 @@
 // state machine. Owns the live session: the socket (T09) and the room
 // snapshot (T13 useRoomState, kept live from R8 events) so later screens
 // (T32/T33 game) can share the same socket and state.
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type {
   BoardClearResult,
   GameStartPayload,
@@ -140,6 +140,20 @@ function startGame(): void {
   go('start');
 }
 
+// The server starts a turn for EVERYONE (R27): `turn:started` flips the game
+// store to 'running'. Non-hosts sit in the lobby (the start button is
+// host-only), so nothing else moves their view — flip them into the game view
+// as soon as the first turn starts. (`start → game` and `lobby → game` are
+// legal transitions; see useAppView.)
+watch(
+  () => game.state.value.status,
+  (status) => {
+    if (status === 'running' && view.value !== 'game') {
+      go('game');
+    }
+  },
+);
+
 /** C3 confirmed: the host's `game:start` succeeded → the game view (T33). */
 function handleGameStarted(): void {
   go('game');
@@ -189,7 +203,10 @@ function playAgain(): void {
 </script>
 
 <template>
-  <main class="app">
+  <main
+    class="app"
+    :class="{ 'app--wide': view === 'game' }"
+  >
     <h1 class="app__title">
       Drawing With Friends
     </h1>
@@ -236,30 +253,40 @@ function playAgain(): void {
       @leave="leaveRoom"
     />
 
-    <!-- T34 (C6): overlays render above the game view. Turn-end is passive
-         (the server advances to the next turn / ends the game); game-over has
-         the host "play again" + everyone "leave". -->
-    <TurnEndOverlay
-      v-if="view === 'game' && game.state.value.status === 'running' && game.state.value.lastTurn !== null"
-      :turn="game.state.value.lastTurn"
-      :names="nameById"
-    />
-    <GameOver
-      v-if="view === 'game' && game.state.value.status === 'ended' && game.state.value.finalScoreboard !== null"
-      :scoreboard="game.state.value.finalScoreboard"
-      :names="nameById"
-      :is-host="myIsHost"
-      :my-socket-id="mySocketId"
-      @play-again="playAgain"
-      @leave="leaveRoom"
-    />
-
+    <!-- Defensive fallback for an unknown view. It MUST sit directly after the
+         view chain above: Vue binds `v-else` to the nearest preceding `v-if`,
+         so placing it after the overlay blocks would chain it to GameOver and
+         render it on every screen. -->
     <p
       v-else
       class="muted"
     >
       Something went wrong — reload to try again.
     </p>
+
+    <!-- T34 (C6): overlays render above the game view. Turn-end is passive
+         (the server holds the ended turn for a moment — the overlay announces
+         the word, the solvers and who is up next — then advances); game-over
+         has the host "play again" + everyone "leave". The <Transition>
+         wrappers give both a soft fade in/out on enter/leave. -->
+    <Transition name="overlay">
+      <TurnEndOverlay
+        v-if="view === 'game' && game.state.value.status === 'running' && game.state.value.lastTurn !== null"
+        :turn="game.state.value.lastTurn"
+        :names="nameById"
+      />
+    </Transition>
+    <Transition name="overlay">
+      <GameOver
+        v-if="view === 'game' && game.state.value.status === 'ended' && game.state.value.finalScoreboard !== null"
+        :scoreboard="game.state.value.finalScoreboard"
+        :names="nameById"
+        :is-host="myIsHost"
+        :my-socket-id="mySocketId"
+        @play-again="playAgain"
+        @leave="leaveRoom"
+      />
+    </Transition>
   </main>
 </template>
 
@@ -272,5 +299,15 @@ function playAgain(): void {
   flex-direction: column;
   gap: 0.75rem;
   align-items: flex-start;
+}
+/* Overlay enter/leave fade (the <Transition name="overlay"> wrappers above).
+   The overlay components also animate their own cards on mount. */
+.overlay-enter-active,
+.overlay-leave-active {
+  transition: opacity 0.25s ease;
+}
+.overlay-enter-from,
+.overlay-leave-to {
+  opacity: 0;
 }
 </style>
