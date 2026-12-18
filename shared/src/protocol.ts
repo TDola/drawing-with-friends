@@ -74,6 +74,12 @@ export interface RoomState {
    * include the complete list so a late joiner sees the board.
    */
   board: BoardPrimitive[];
+  /**
+   * Personalized game view for the receiver (R22, R29, R30): the drawer gets
+   * the full word, everyone else the revealed prefix; `null` when no game has
+   * started in this room. Each receiver gets their OWN personalized snapshot.
+   */
+  game: GameView | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -154,6 +160,141 @@ export interface BoardOverflowInfo {
 }
 
 // ---------------------------------------------------------------------------
+// Game (R18–R31)
+// ---------------------------------------------------------------------------
+
+/** `game:start` (R18, host-gated). Raw words are parsed server-side (R19). */
+export interface GameStartPayload {
+  /** Raw words list: split on commas/newlines, trim, dedupe, cap 50 (R19). */
+  words: string;
+  /** Rounds, integer 1–10, default 3 (R18). */
+  rounds: number;
+  /** Round time in seconds, integer 10–300, default 60 (R18). */
+  roundTime: number;
+  /** Set true when the host explicitly accepts the word shortfall and starts anyway (R20). */
+  force?: boolean;
+}
+
+/**
+ * R20 sufficiency, exact numbers so server and client warnings agree:
+ * a full game needs `rounds × players` unique words (R20).
+ */
+export interface GameSufficiencyWarning {
+  /** Parsed unique word count after the R19 rules. */
+  have: number;
+  /** Words needed for a full game: rounds × players (R20). */
+  need: number;
+  /** `need − have` (always > 0 in a warning). */
+  shortfall: number;
+}
+
+/** Ack of `game:start`. */
+export type GameStartResult =
+  | { ok: true }
+  | { ok: false; reason: 'not-host' }
+  | { ok: false; reason: 'invalid'; error: string }
+  | { ok: false; reason: 'insufficient-words'; warning: GameSufficiencyWarning }
+  | { ok: false; reason: 'game-running' };
+
+/** `guess:submit` (R23): 2–30 chars, non-drawer, case- and diacritic-insensitive. */
+export interface GuessSubmitPayload {
+  word: string;
+}
+
+/** Ack of `guess:submit`; on success the server ALSO emits private `guess:accepted` (R26). `wrong` = valid guess, wrong word (broadcast as `guess:made`, R26). */
+export type GuessSubmitResult =
+  | { ok: true; points: number; solved: true }
+  | { ok: false; reason: 'invalid' | 'drawer' | 'already-solved' | 'not-in-turn' | 'wrong' };
+
+/** R26 feed entry: ONLY wrong guesses are broadcast (newest last, cap 20). */
+export interface GuessFeedEntry {
+  socketId: string;
+  /** Name at the time of the guess (kept for the feed; C5). */
+  name: string;
+  /** The submitted guess, as sent (R23). */
+  guess: string;
+}
+
+/** R28 scoreboard row: cumulative score per player. */
+export interface ScoreboardRow {
+  socketId: string;
+  name: string;
+  score: number;
+}
+
+/** `turn:started` base payload (R27). */
+export interface TurnStartedBase {
+  /** 1-based index of the current turn. */
+  turnNumber: number;
+  /** Total turns in the game: rounds × players (R21). */
+  totalTurns: number;
+  /** Ordered drawer socket ids for the WHOLE game, join order per round (R21). */
+  turnOrder: string[];
+  /** The current drawer (socket id). */
+  drawer: string;
+}
+
+/**
+ * `turn:started` as RECEIVED — personalized per receiver (R30): the drawer
+ * gets the full current word in `word`, every other receiver gets `''`
+ * (they learn letters via `word:revealed.prefix`). Emitted socket-by-socket.
+ */
+export interface TurnStartedInfo extends TurnStartedBase {
+  /** The receiver's word view (R30): full word for the drawer, `''` otherwise. */
+  word: string;
+}
+
+/** `word:revealed` (R22): reveal progress + the revealed prefix (R30). */
+export interface WordRevealedInfo {
+  /** Letters revealed so far. */
+  count: number;
+  /** The first `count` letters (the guessers' view; R30). */
+  prefix: string;
+}
+
+/** `turn:ended` (R27, R28). */
+export interface TurnEndedInfo {
+  /** The word of the turn (always known to everyone once the turn ends). */
+  word: string;
+  /** Solved this turn, in solve order (socket ids). */
+  solvers: string[];
+  /** Points earned this turn, socket id → points (solvers only; R24). */
+  points: Record<string, number>;
+  /** Cumulative scores after this turn (R28). */
+  scores: ScoreboardRow[];
+}
+
+/**
+ * Receiver-personalized game view, included in join snapshots (R22, R29, R30).
+ * The drawer sees the full `word`; every other receiver sees only the revealed
+ * prefix. Never a whole word list (R30).
+ */
+export interface GameView {
+  status: 'running' | 'ended';
+  /** 1-based turn number (current turn when running, last turn when ended). */
+  turnNumber: number;
+  totalTurns: number;
+  /** Ordered drawer socket ids for the whole game (R21). */
+  turnOrder: string[];
+  /** Current drawer when running (socket id), null when ended. */
+  drawer: string | null;
+  /** The receiver's word view: full word for the drawer, revealed prefix for others (R30). */
+  word: string;
+  /** How many letters revealed so far (R22). */
+  revealed: number;
+  /** Players who solved the current turn (socket ids). */
+  solved: string[];
+  /** Whether this receiver may guess in the current turn (spectators: false, R29). */
+  mayGuess: boolean;
+  /** Wrong-guess feed, newest last, cap 20 (R26). */
+  feed: GuessFeedEntry[];
+  /** Cumulative scores in join order (R28). */
+  scores: ScoreboardRow[];
+  /** Seconds remaining on the current turn at snapshot time (R31). */
+  remainingSec: number;
+}
+
+// ---------------------------------------------------------------------------
 // Results & reasons
 // ---------------------------------------------------------------------------
 
@@ -195,6 +336,12 @@ export interface ClientToServerEvents {
   'fill:apply': (payload: FillApplyPayload) => void;
   /** Clear the board — host-gated (R17); ack `not-host` for non-hosts. */
   'board:clear': (ack: (result: BoardClearResult) => void) => void;
+
+  // ---- game (R18–R23, R26)
+  /** Start the game — host-gated (R18); re-send with `force: true` to start despite a shortfall (R20). */
+  'game:start': (payload: GameStartPayload, ack: (result: GameStartResult) => void) => void;
+  /** Submit a guess (R23). Ack is the private correct/incorrect result (R26). */
+  'guess:submit': (payload: GuessSubmitPayload, ack: (result: GuessSubmitResult) => void) => void;
 }
 
 /** Server → client events (R8, R10, R11). */
@@ -225,4 +372,20 @@ export interface ServerToClientEvents {
   'board:cleared': () => void;
   /** Broadcast (R11): oldest primitives dropped to keep the 500 cap. */
   'board:overflow': (info: BoardOverflowInfo) => void;
+
+  // ---- game (R22, R26–R28, R31)
+  /** Broadcast: a turn started (R27). Personalized per receiver (R30). */
+  'turn:started': (info: TurnStartedInfo) => void;
+  /** Broadcast: reveal progressed (R22, server-ticked); `count` = letters revealed, `prefix` = those letters (R30). */
+  'word:revealed': (info: WordRevealedInfo) => void;
+  /** Broadcast (R31): authoritative countdown tick, every 1 s. */
+  'turn:timeleft': (remainingSec: number) => void;
+  /** Broadcast: a WRONG guess was submitted (R26 feed, cap 20). */
+  'guess:made': (entry: GuessFeedEntry) => void;
+  /** Own socket only (R26): the guess was correct (points, solved). */
+  'guess:accepted': (result: { points: number; solved: true }) => void;
+  /** Broadcast: the turn ended (R27, R28). */
+  'turn:ended': (info: TurnEndedInfo) => void;
+  /** Broadcast: the game ended; final scoreboard, highest first (R27, R28). */
+  'game:ended': (scoreboard: ScoreboardRow[]) => void;
 }

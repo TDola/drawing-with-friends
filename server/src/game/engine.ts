@@ -1,0 +1,301 @@
+// T28 — Game engine wiring (R18, R20, R22, R26–R31).
+//
+// Sits between the Socket.IO handlers and the pure TurnMachine (T27):
+// - host-gated `game:start` (R18) with word parsing (T23/R19), sufficiency
+//   warning (R20) and start-anyway (`force`) → the dealer then cycles (R21);
+// - the authoritative 1 s server clock: reveal ticks (R22), `turn:timeleft`
+//   (R31) and the turn timeout (R25);
+// - emits the R27 events, the private `guess:accepted` (R26) and the public
+//   wrong-guess feed `guess:made` (cap 20, R26);
+// - personalized join snapshots mid-turn (R22, R29, R30).
+//
+// The clock (`now`) and the tick interval are INJECTED so tests can drive the
+// game deterministically with a virtual clock (see `GameEnginesOptions`).
+
+import { randomInt } from 'node:crypto';
+import type { Server as IoServer } from 'socket.io';
+import type {
+  ClientToServerEvents,
+  GameStartResult,
+  GameView,
+  GuessSubmitResult,
+  ServerToClientEvents,
+  TurnStartedBase,
+} from '../../../shared/src/protocol.ts';
+import type { Room, RoomStore } from '../rooms/roomStore.ts';
+import { checkWordSufficiency, parseWordList } from './words.ts';
+import { TurnMachine, type GamePlayer } from './turnMachine.ts';
+
+type Io = IoServer<ClientToServerEvents, ServerToClientEvents>;
+
+const MIN_ROUNDS = 1;
+const MAX_ROUNDS = 10;
+const MIN_ROUND_SECONDS = 10;
+const MAX_ROUND_SECONDS = 300;
+/** Hostile-input size cap for the raw words blob (R19 cap is 50 words anyway). */
+const MAX_WORDS_RAW_LEN = 4096;
+
+export interface GameEnginesOptions {
+  /** Server clock (default: `Date.now`). Injected for deterministic tests. */
+  now?: () => number;
+  /** Timer interval for the R31/reveal/timeout ticks (default: 1000 ms). */
+  tickMs?: number;
+}
+
+function isInt(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v) && Math.floor(v) === v;
+}
+
+/** One active (or finished) game for one room. */
+export class GameEngine {
+  private readonly io: Io;
+  private readonly code: string;
+  private readonly ctx: () => { roster: GamePlayer[]; now: number };
+  private readonly tickMs: number;
+  readonly machine: TurnMachine;
+  private ticker: NodeJS.Timeout | null = null;
+
+  constructor(io: Io, code: string, ctx: () => { roster: GamePlayer[]; now: number }, tickMs: number, machine: TurnMachine) {
+    this.io = io;
+    this.code = code;
+    this.ctx = ctx;
+    this.tickMs = tickMs;
+    this.machine = machine;
+  }
+
+  /** Start the authoritative tick timer (R31). Unref'd: tests never hang. */
+  begin(): void {
+    if (this.ticker !== null) return;
+    if (this.tickMs <= 0) return;
+    const t = setInterval(() => {
+      try {
+        this.tick();
+      } catch (err) {
+        console.error('game tick failed', err);
+      }
+    }, this.tickMs);
+    t.unref?.();
+    this.ticker = t;
+  }
+
+  /** One clock step (R22 reveal, R31 countdown, R25 timeout, then advance). */
+  tick(): void {
+    const { roster, now } = this.ctx();
+    const m = this.machine;
+    if (m.phase() !== 'running') return;
+
+    const revealed = m.tickReveal(now);
+    if (revealed !== null) {
+      const word = m.currentWord();
+      // R30: the revealed PREFIX leaves the server (the count alone is not renderable).
+      this.io.to(this.code).emit('word:revealed', { count: revealed, prefix: word.slice(0, revealed) });
+    }
+
+    const sec = m.tickTimeleft(now);
+    if (sec !== null) this.io.to(this.code).emit('turn:timeleft', sec);
+
+    const ended = m.endTurnIfTimeout(now);
+    if (ended === null) return;
+    this.io.to(this.code).emit('turn:ended', ended);
+    this.advance(roster, now);
+  }
+
+  /**
+   * R27/R30: `turn:started` is personalized — the drawer gets the full word,
+   * every other receiver gets `''` (they learn letters via `word:revealed`).
+   */
+  emitTurnStarted(info: TurnStartedBase): void {
+    const { roster } = this.ctx();
+    const word = this.machine.currentWord();
+    for (const p of roster) {
+      this.io.to(p.socketId).emit('turn:started', {
+        ...info,
+        word: p.socketId === info.drawer ? word : '',
+      });
+    }
+  }
+
+  /** Start the next turn, or end the game (R21, R27). */
+  advance(roster: GamePlayer[], now: number): void {
+    const info = this.machine.nextTurn(roster, now);
+    if (info !== null) {
+      this.emitTurnStarted(info);
+      return;
+    }
+    this.io.to(this.code).emit('game:ended', this.machine.finalScoreboard());
+    this.release();
+  }
+
+  release(): void {
+    if (this.ticker !== null) {
+      clearInterval(this.ticker);
+      this.ticker = null;
+    }
+  }
+}
+
+/** Per-room game registry: start / guess / snapshots / lifecycle. */
+export class GameEngines {
+  private readonly io: Io;
+  private readonly rooms: RoomStore;
+  private readonly byRoom = new Map<string, GameEngine>();
+  private readonly now: () => number;
+  private readonly tickMs: number;
+
+  constructor(io: Io, rooms: RoomStore, options: GameEnginesOptions = {}) {
+    this.io = io;
+    this.rooms = rooms;
+    this.now = options.now ?? Date.now;
+    this.tickMs = options.tickMs ?? 1000;
+  }
+
+  /** The engine for a room, if the room has (had) a game. */
+  get(code: string): GameEngine | undefined {
+    const c = code.toUpperCase();
+    return this.byRoom.get(c);
+  }
+
+  /** R22/R29/R30: the join snapshot's personalized game view (null = no game). */
+  viewFor(code: string, receiver: string): GameView | null {
+    const engine = this.get(code);
+    if (engine === undefined) return null;
+    return engine.machine.snapshot(receiver, this.now());
+  }
+
+  /**
+   * `game:start` (R18, R20). Host-gated; validates rounds/roundTime/words;
+   * warns on the exact word shortfall (R20); `force` starts anyway (the
+   * dealer then cycles, R21). Starts the first turn and the server clock.
+   */
+  startGame(code: string, socketId: string, payload: unknown): GameStartResult {
+    const c = code.toUpperCase();
+    const room = this.rooms.getRoom(c);
+    if (room === undefined) {
+      return { ok: false, reason: 'invalid', error: 'room is gone' };
+    }
+    if (room.hostHolderSocketId !== socketId) {
+      return { ok: false, reason: 'not-host' };
+    }
+    const existing = this.byRoom.get(c);
+    if (existing !== undefined && existing.machine.phase() === 'running') {
+      return { ok: false, reason: 'game-running' };
+    }
+
+    const record =
+      typeof payload === 'object' && payload !== null && !Array.isArray(payload)
+        ? (payload as Record<string, unknown>)
+        : {};
+    const wordsRaw = record['words'];
+    const rounds = record['rounds'];
+    const roundTime = record['roundTime'];
+    const force = record['force'] === true;
+
+    if (typeof wordsRaw !== 'string' || wordsRaw.length === 0 || wordsRaw.length > MAX_WORDS_RAW_LEN) {
+      return { ok: false, reason: 'invalid', error: 'words must be a non-empty list' };
+    }
+    if (!isInt(rounds) || rounds < MIN_ROUNDS || rounds > MAX_ROUNDS) {
+      return {
+        ok: false,
+        reason: 'invalid',
+        error: `rounds must be an integer between ${MIN_ROUNDS} and ${MAX_ROUNDS}`,
+      };
+    }
+    if (
+      !isInt(roundTime) ||
+      roundTime < MIN_ROUND_SECONDS ||
+      roundTime > MAX_ROUND_SECONDS
+    ) {
+      return {
+        ok: false,
+        reason: 'invalid',
+        error: `round time must be an integer between ${MIN_ROUND_SECONDS} and ${MAX_ROUND_SECONDS} seconds`,
+      };
+    }
+
+    const { words } = parseWordList(wordsRaw);
+    if (words.length === 0) {
+      return { ok: false, reason: 'invalid', error: 'at least one valid word (2–30 chars) is required' };
+    }
+    const players = this.rosterOf(room);
+    if (players.length < 2) {
+      return { ok: false, reason: 'invalid', error: 'at least 2 players are needed to start' };
+    }
+
+    const suff = checkWordSufficiency(words.length, players.length, rounds);
+    if (!suff.sufficient && !force) {
+      return {
+        ok: false,
+        reason: 'insufficient-words',
+        warning: { have: suff.have, need: suff.need, shortfall: suff.shortfall },
+      };
+    }
+
+    // A fresh engine per game; `seed` is server-chosen (R21: words random).
+    let started: ReturnType<TurnMachine['start']>;
+    try {
+      const machine = new TurnMachine(words, {
+        rounds,
+        roundTimeMs: roundTime * 1000,
+        seed: randomInt(0, 2 ** 31),
+      });
+      started = machine.start(players, this.now());
+      const engine = new GameEngine(this.io, c, () => {
+        const r = this.rooms.getRoom(c);
+        return { roster: r === undefined ? [] : this.rosterOf(r), now: this.now() };
+      }, this.tickMs, machine);
+      engine.begin();
+      this.byRoom.set(c, engine);
+      // R30: the drawer's word leaves the server, personalized per receiver.
+      engine.emitTurnStarted(started);
+      return { ok: true };
+    } catch {
+      return { ok: false, reason: 'invalid', error: 'cannot start the game' };
+    }
+  }
+
+  /**
+   * `guess:submit` (R23, R26): correct → private `guess:accepted` (and, when
+   * that was the last solver, `turn:ended` + next turn); wrong → public
+   * `guess:made` feed entry; everything else → denial ack only.
+   */
+  guess(code: string, socketId: string, rawWord: unknown): GuessSubmitResult {
+    const c = code.toUpperCase();
+    const room = this.rooms.getRoom(c);
+    const engine = this.byRoom.get(c);
+    if (room === undefined || engine === undefined) {
+      return { ok: false, reason: 'not-in-turn' };
+    }
+    if (!room.players.some((p) => p.socketId === socketId)) {
+      return { ok: false, reason: 'not-in-turn' };
+    }
+
+    const result = engine.machine.guess(socketId, rawWord, this.now());
+    if (result.ok) {
+      // R26: correct guesses are PRIVATE — only this socket hears it.
+      this.io.to(socketId).emit('guess:accepted', { points: result.points, solved: true });
+      if (result.turnEnded !== null) {
+        const roster = this.rosterOf(room);
+        this.io.to(c).emit('turn:ended', result.turnEnded);
+        engine.advance(roster, this.now());
+        return { ok: true, points: result.points, solved: true };
+      }
+      return { ok: true, points: result.points, solved: true };
+    }
+    if (result.reason === 'wrong' && result.feedEntry !== null) {
+      this.io.to(c).emit('guess:made', result.feedEntry);
+    }
+    return { ok: false, reason: result.reason === 'correct' ? 'not-in-turn' : result.reason };
+  }
+
+  /** Room closed (last seat left): drop the engine and its timer (no leak). */
+  release(code: string): void {
+    const c = code.toUpperCase();
+    this.byRoom.get(c)?.release();
+    this.byRoom.delete(c);
+  }
+
+  private rosterOf(room: Room): GamePlayer[] {
+    return room.players.map((p) => ({ socketId: p.socketId, name: p.name }));
+  }
+}
+

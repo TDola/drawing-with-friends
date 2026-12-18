@@ -30,6 +30,7 @@ import type {
 import { validateAvatar } from '../rooms/avatar.ts';
 import type { Room, RoomStore } from '../rooms/roomStore.ts';
 import type { BoardStore } from '../board/boardStore.ts';
+import type { GameEngines } from '../game/engine.ts';
 
 type Io = IoServer<ClientToServerEvents, ServerToClientEvents>;
 type RoomSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
@@ -55,7 +56,7 @@ function toPlayer(room: Room, socketId: string): Player | undefined {
 }
 
 /** Authoritative full snapshot (R7): every seat, in join order. */
-function toState(room: Room, board: BoardStore): RoomState {
+function toState(room: Room, board: BoardStore, games: GameEngines, receiver: string): RoomState {
   return {
     code: room.code,
     players: room.players
@@ -63,7 +64,27 @@ function toState(room: Room, board: BoardStore): RoomState {
       .filter((p): p is Player => p !== undefined),
     // R12: the join snapshot MUST carry the full board list in draw order.
     board: board.snapshot(room.code),
+    // R22/R29/R30: PERSONALIZED game view (drawer: full word, others: prefix).
+    game: games.viewFor(room.code, receiver),
   };
+}
+
+/**
+ * R30: `room:state` is personalized per receiver, so it is emitted socket by
+ * socket (a single broadcast payload could not carry the drawer's word for
+ * them and the prefix for everyone else).
+ */
+function broadcastRoomState(
+  io: Io,
+  room: Room,
+  board: BoardStore,
+  games: GameEngines,
+  exceptSocketId?: string,
+): void {
+  for (const p of room.players) {
+    if (exceptSocketId !== undefined && p.socketId === exceptSocketId) continue;
+    io.to(p.socketId).emit('room:state', toState(room, board, games, p.socketId));
+  }
 }
 
 /** Fold the store's internal reasons into the wire denial reasons (R8). */
@@ -93,7 +114,7 @@ function rejectJoin(
 }
 
 /** Register the Phase-1 room handlers on `io`. */
-export function registerRoomHandlers(io: Io, store: RoomStore, board: BoardStore): void {
+export function registerRoomHandlers(io: Io, store: RoomStore, board: BoardStore, games: GameEngines): void {
   io.on('connection', (socket: RoomSocket) => {
     // ---------------------------------------------------------------- join
     socket.on('room:join', (payload: unknown, ack?: (result: RoomJoinResult) => void) => {
@@ -173,10 +194,10 @@ export function registerRoomHandlers(io: Io, store: RoomStore, board: BoardStore
       // joiner's own state arrives via the ack, which is authoritative, R7).
       if (isNewSeat) {
         socket.broadcast.to(room.code).emit('player:joined', self);
-        socket.broadcast.to(room.code).emit('room:state', toState(room, board));
+        broadcastRoomState(io, room, board, games, socket.id);
       }
 
-      safeAck({ ok: true, state: toState(room, board) });
+      safeAck({ ok: true, state: toState(room, board, games, socket.id) });
     });
 
     // -------------------------------------------------------------- avatar
@@ -209,10 +230,11 @@ export function registerRoomHandlers(io: Io, store: RoomStore, board: BoardStore
       io.to(room.code).emit('player:left', socket.id);
       // Snapshot keeps `isHost` consistent when the leaver held the seat
       // and the host seat passed to the oldest member (R5).
-      io.to(room.code).emit('room:state', toState(room, board));
-      // Room closed with its last seat: drop the board too (no leak).
+      broadcastRoomState(io, room, board, games);
+      // Room closed with its last seat: drop the board AND the game (no leak).
       if (left.roomClosed) {
         board.remove(room.code);
+        games.release(room.code);
       }
     });
   });

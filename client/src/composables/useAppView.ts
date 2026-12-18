@@ -61,6 +61,12 @@ export interface UseAppView {
    * unchanged when illegal.
    */
   go: (to: AppView) => boolean;
+  /**
+   * Escape hatch: force the view regardless of the transition matrix. Used by
+   * reconnection (R7, T35 — re-join must land on the correct room view even
+   * from an arbitrary prior view) and fatal resets.
+   */
+  goAny: (to: AppView) => void;
   /** Escape hatch: back to `home` from anywhere (startup, fatal error). */
   reset: () => void;
 }
@@ -77,9 +83,13 @@ export function useAppView(initial: AppView = 'home'): UseAppView {
     return true;
   };
 
+  const goAny = (to: AppView): void => {
+    view.value = to;
+  };
+
   const reset = (): void => {
     view.value = 'home';
   };
 
-  return { view, can, go, reset };
+  return { view, can, go, goAny, reset };
 }

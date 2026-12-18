@@ -23,7 +23,7 @@ function player(overrides: Partial<Player> = {}): Player {
 }
 
 function room(code: string, players: Player[]): RoomState {
-  return { code, players, board: [] };
+  return { code, players, board: [], game: null };
 }
 
 describe('initialsFromName (R6 fallback)', () => {
